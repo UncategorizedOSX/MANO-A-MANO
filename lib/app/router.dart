@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/supabase_providers.dart';
+import '../features/activity/presentation/activity_screen.dart';
+import '../features/onboarding/data/onboarding_repository.dart';
+import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/password_screens.dart';
 import '../features/auth/presentation/register_screen.dart';
@@ -38,7 +42,7 @@ class AuthRefresh extends ChangeNotifier {
   }
 }
 
-const _publicRoutes = {'/login', '/register', '/forgot-password'};
+const _publicRoutes = {'/welcome', '/login', '/register', '/forgot-password'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(supabaseProvider).auth;
@@ -46,22 +50,32 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
     refreshListenable: refresh,
     redirect: (context, state) {
       final loggedIn = auth.currentSession != null;
       final loc = state.matchedLocation;
+      if (loc == '/splash') return null;
       if (refresh.recovering && loggedIn) {
         if (loc == '/reset-password') return null;
         refresh.recovering = false;
         return '/reset-password';
       }
-      if (!loggedIn) return _publicRoutes.contains(loc) ? null : '/login';
+      if (!loggedIn) {
+        if (_publicRoutes.contains(loc)) return null;
+        return ref.read(welcomeSeenProvider) ? '/login' : '/welcome';
+      }
       if (_publicRoutes.contains(loc)) return '/';
       return null;
     },
     routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashGate()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/', builder: (_, _) => const HomeShell()),
+      GoRoute(
+        path: '/activity',
+        builder: (_, s) => ActivityScreen(initialTab: s.uri.queryParameters['tab'] == '1' ? 1 : 0),
+      ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
@@ -94,3 +108,32 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Muestra la marca un instante y deja que el router decida el destino.
+class SplashGate extends StatefulWidget {
+  const SplashGate({super.key});
+
+  @override
+  State<SplashGate> createState() => _SplashGateState();
+}
+
+class _SplashGateState extends State<SplashGate> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) context.go('/');
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SplashScreen();
+}

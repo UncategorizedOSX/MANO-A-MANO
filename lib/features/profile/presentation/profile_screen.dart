@@ -7,7 +7,7 @@ import '../../../core/supabase_providers.dart';
 import '../../../core/widgets/common.dart';
 import '../../stories/data/story_providers.dart';
 import '../../stories/presentation/report_sheet.dart';
-import '../../stories/presentation/story_card.dart';
+import '../../stories/presentation/widgets/story_card.dart';
 import '../data/profile_repository.dart';
 
 /// Perfil propio (userId == null) o de otra persona.
@@ -83,9 +83,25 @@ class ProfileScreen extends ConsumerWidget {
                 );
               },
             ),
+            if (isMe) ...[
+              ListTile(
+                leading: const Icon(Icons.volunteer_activism_outlined),
+                title: const Text('Historias que acompaño'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/activity?tab=1'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.bookmark_border),
+                title: const Text('Historias guardadas'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/activity?tab=0'),
+              ),
+              const Divider(),
+            ],
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-              child: Text(isMe ? 'Mis historias' : 'Historias', style: theme.textTheme.titleMedium),
+              child: Text(isMe ? 'Mis historias' : 'Historias publicadas',
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             ),
             stories.when(
               loading: () => const Padding(

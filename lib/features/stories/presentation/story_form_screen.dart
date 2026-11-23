@@ -12,8 +12,9 @@ import '../../../core/widgets/common.dart';
 import '../data/story_providers.dart';
 import '../data/story_repository.dart';
 import '../domain/story.dart';
+import 'community_rules.dart';
 
-/// Crear (storyId == null) o editar una historia.
+/// "CONTÁ TU HISTORIA": crear (storyId == null) o editar.
 class StoryFormScreen extends ConsumerStatefulWidget {
   const StoryFormScreen({super.key, this.storyId});
   final String? storyId;
@@ -27,22 +28,27 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
   final _title = TextEditingController();
   final _body = TextEditingController();
   final _location = TextEditingController();
+  final _urgencyReason = TextEditingController();
+  final _helpDescription = TextEditingController();
   final _goal = TextEditingController();
   final _paymentInfo = TextEditingController();
   StoryCategory? _category;
+  Urgency _urgency = Urgency.canWait;
+  final Set<HelpType> _helpTypes = {};
   PaymentMethod _payment = PaymentMethod.none;
   Uint8List? _image;
   String? _imageExt;
   bool _removeImage = false;
+  bool _acceptRules = false;
   bool _saving = false;
+  bool _triedSubmit = false;
   Story? _original;
-  bool _loaded = false;
 
   bool get _isEdit => widget.storyId != null;
 
   @override
   void dispose() {
-    for (final c in [_title, _body, _location, _goal, _paymentInfo]) {
+    for (final c in [_title, _body, _location, _urgencyReason, _helpDescription, _goal, _paymentInfo]) {
       c.dispose();
     }
     super.dispose();
@@ -53,20 +59,24 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
     _title.text = s.title;
     _body.text = s.body;
     _location.text = s.location ?? '';
+    _urgencyReason.text = s.urgencyReason ?? '';
+    _helpDescription.text = s.helpDescription ?? '';
     _goal.text = s.goalAmount?.toStringAsFixed(0) ?? '';
     _paymentInfo.text = s.paymentInfo ?? '';
     _category = s.category;
+    _urgency = s.urgency;
+    _helpTypes
+      ..clear()
+      ..addAll(s.helpTypes);
     _payment = s.paymentMethod;
-    _loaded = true;
   }
 
   Future<void> _pickImage() async {
-    final file = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 82);
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 82);
     if (file == null) return;
     final bytes = await file.readAsBytes();
     if (bytes.lengthInBytes > 5 * 1024 * 1024) {
-      if (mounted) showSnack(context, 'La imagen supera 5 MB.');
+      if (mounted) showSnack(context, 'La imagen supera 5 MB. Probá con otra.');
       return;
     }
     setState(() {
@@ -76,10 +86,18 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
     });
   }
 
+  static double? _parseAmount(String v) => double.tryParse(v.trim().replaceAll('.', '').replaceAll(',', '.'));
+
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
-    if (_category == null) {
-      showSnack(context, 'Elegí una categoría');
+    setState(() => _triedSubmit = true);
+    final formOk = _form.currentState!.validate();
+    final helpOk = _helpTypes.isNotEmpty || _payment != PaymentMethod.none;
+    if (!formOk || _category == null || !helpOk) {
+      showSnack(context, 'Revisá los campos marcados');
+      return;
+    }
+    if (!_isEdit && !_acceptRules) {
+      showSnack(context, 'Para publicar, aceptá las reglas de la comunidad');
       return;
     }
     setState(() => _saving = true);
@@ -87,8 +105,12 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
       title: _title.text,
       body: _body.text,
       category: _category!,
+      helpTypes: _helpTypes.toList(),
+      urgency: _urgency,
+      urgencyReason: _urgencyReason.text,
+      helpDescription: _helpDescription.text,
       location: _location.text,
-      goalAmount: double.tryParse(_goal.text.replaceAll('.', '').replaceAll(',', '.')),
+      goalAmount: _parseAmount(_goal.text),
       paymentMethod: _payment,
       paymentInfo: _paymentInfo.text,
     );
@@ -96,15 +118,22 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
       final repo = ref.read(storyRepositoryProvider);
       String id;
       if (_isEdit) {
-        await repo.update(_original!, draft,
-            newImage: _image, imageExt: _imageExt, removeImage: _removeImage);
+        await repo.update(
+          _original!,
+          draft,
+          newImage: _image,
+          imageExt: _imageExt,
+          removeImage: _removeImage,
+        );
         id = _original!.id;
+        ref.invalidate(storyDetailProvider(id));
       } else {
         id = await repo.create(draft, image: _image, imageExt: _imageExt);
       }
-      ref.invalidate(feedProvider);
+      invalidateStoryLists(ref.invalidate);
       if (!mounted) return;
       if (_isEdit) {
+        showSnack(context, 'Cambios guardados');
         context.pop();
       } else {
         context.pushReplacement('/story/$id');
@@ -118,11 +147,14 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isEdit && !_loaded) {
+    if (_isEdit && _original == null) {
       final async = ref.watch(storyDetailProvider(widget.storyId!));
       return async.when(
         loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (e, _) => Scaffold(appBar: AppBar(), body: ErrorView(error: e)),
+        error: (e, _) => Scaffold(
+          appBar: AppBar(),
+          body: ErrorView(error: e),
+        ),
         data: (s) {
           _fill(s);
           return _buildForm(context);
@@ -132,177 +164,308 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
     return _buildForm(context);
   }
 
+  Widget _section(String title, {String? subtitle}) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 28, bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(subtitle, style: theme.textTheme.bodySmall),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final existingImage = !_removeImage ? _original?.imageUrl : null;
+    final helpMissing = _triedSubmit && _helpTypes.isEmpty && _payment == PaymentMethod.none;
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Editar historia' : 'Contá tu historia')),
       body: Form(
         key: _form,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-          children: [
-            if (!_isEdit)
-              Text(
-                'Contá con tus palabras lo que estás viviendo y qué necesitás. '
-                'No pedimos documentación: tu historia es lo importante. '
-                'Evitá publicar datos personales como teléfono, dirección exacta o DNI.',
-                style: theme.textTheme.bodyMedium,
-              ),
-            const SizedBox(height: 20),
-            // Imagen
-            GestureDetector(
-              onTap: _pickImage,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  height: 190,
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  child: _image != null
-                      ? Image.memory(_image!, fit: BoxFit.cover, width: double.infinity)
-                      : existingImage != null
-                          ? CachedNetworkImage(
-                              imageUrl: existingImage, fit: BoxFit.cover, width: double.infinity)
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.add_photo_alternate_outlined,
-                                    size: 40, color: theme.colorScheme.primary),
-                                const SizedBox(height: 8),
-                                const Text('Agregar una foto (opcional)'),
-                              ],
-                            ),
-                ),
-              ),
-            ),
-            if (_image != null || existingImage != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () => setState(() {
-                    _image = null;
-                    _removeImage = true;
-                  }),
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Quitar foto'),
-                ),
-              ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _title,
-              maxLength: 120,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Título'),
-              validator: (v) => Validators.lengthBetween(v, 5, 120, 'Título'),
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<StoryCategory>(
-              initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Categoría'),
-              items: [
-                for (final c in StoryCategory.values)
-                  DropdownMenuItem(
-                    value: c,
-                    child: Row(children: [Icon(c.icon, size: 20), const SizedBox(width: 8), Text(c.label)]),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 48),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!_isEdit)
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(18),
                   ),
-              ],
-              onChanged: (v) => setState(() => _category = v),
-              validator: (v) => v == null ? 'Elegí una categoría' : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _body,
-              minLines: 8,
-              maxLines: 20,
-              maxLength: 10000,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Tu historia',
-                alignLabelWithHint: true,
-                hintText: '¿Qué está pasando? ¿Qué necesitás? ¿Cómo puede ayudarte la comunidad?',
-              ),
-              validator: (v) => Validators.lengthBetween(v, 20, 10000, 'Historia'),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _location,
-              maxLength: 100,
-              decoration: const InputDecoration(
-                labelText: 'Ubicación aproximada (opcional)',
-                hintText: 'Ej: Rosario, Santa Fe',
-                prefixIcon: Icon(Icons.place_outlined),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Colaboración económica', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              'Si necesitás dinero, indicá cómo pueden enviártelo. Los aportes llegan '
-              'directamente a vos; MANO A MANO no retiene ni cobra comisiones.',
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
-            RadioGroup<PaymentMethod>(
-              groupValue: _payment,
-              onChanged: (v) => setState(() => _payment = v!),
-              child: Column(children: [
-                for (final m in PaymentMethod.values)
-                  RadioListTile<PaymentMethod>(
-                    contentPadding: EdgeInsets.zero,
-                    value: m,
-                    title: Text(m.label),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.favorite_outline, color: scheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'No necesitás encontrar las palabras perfectas. Contanos qué estás viviendo '
+                          'y qué tipo de ayuda necesitás. Alguien puede estar dispuesto a darte una mano.',
+                          style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
+                        ),
+                      ),
+                    ],
                   ),
-              ]),
-            ),
-            if (_payment != PaymentMethod.none) ...[
+                ),
+
+              _section('Tu historia'),
               TextFormField(
-                controller: _paymentInfo,
-                maxLength: 300,
-                keyboardType:
-                    _payment == PaymentMethod.link ? TextInputType.url : TextInputType.text,
-                decoration: InputDecoration(
-                  labelText: _payment == PaymentMethod.link ? 'Link de pago' : 'Alias, CBU o CVU',
-                  hintText: _payment == PaymentMethod.link
-                      ? 'https://link.mercadopago.com.ar/…'
-                      : 'mi.alias.mp',
+                controller: _title,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Título',
+                  hintText: 'Ej: Necesito ayuda para el tratamiento de mi mamá',
                 ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Completá este dato';
-                  if (_payment == PaymentMethod.link) {
-                    final uri = Uri.tryParse(v.trim());
-                    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-                      return 'Ingresá un link válido que empiece con https://';
-                    }
-                  }
-                  return null;
-                },
+                validator: (v) => Validators.lengthBetween(v, 5, 120, 'Título'),
               ),
               const SizedBox(height: 8),
               TextFormField(
-                controller: _goal,
-                keyboardType: TextInputType.number,
+                controller: _body,
+                minLines: 8,
+                maxLines: 24,
+                maxLength: 10000,
+                textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: 'Objetivo en pesos (opcional)',
-                  prefixText: r'$ ',
+                  labelText: 'Contá lo que estás viviendo',
+                  alignLabelWithHint: true,
+                  hintText: '¿Qué está pasando? ¿Desde cuándo? ¿Qué te ayudaría a salir adelante?',
                 ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return null;
-                  final n = double.tryParse(v.replaceAll('.', '').replaceAll(',', '.'));
-                  if (n == null || n <= 0) return 'Ingresá un monto válido';
-                  return null;
-                },
+                validator: (v) => Validators.lengthBetween(v, 20, 10000, 'Historia'),
+              ),
+              Text(
+                'Cuidá tu privacidad: no incluyas tu dirección exacta, documentos, diagnósticos '
+                'completos ni datos de niñas, niños o adolescentes.',
+                style: theme.textTheme.bodySmall,
+              ),
+
+              _section('Categoría'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in StoryCategory.values)
+                    ChoiceChip(
+                      avatar: Icon(c.icon, size: 18),
+                      label: Text(c.label),
+                      selected: _category == c,
+                      onSelected: (_) => setState(() => _category = c),
+                    ),
+                ],
+              ),
+              if (_triedSubmit && _category == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('Elegí una categoría', style: TextStyle(color: scheme.error, fontSize: 12)),
+                ),
+
+              _section('Foto', subtitle: 'Opcional. Una imagen ayuda a que tu historia se vea.'),
+              GestureDetector(
+                onTap: _pickImage,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    height: 190,
+                    color: scheme.surfaceContainerHighest,
+                    child: _image != null
+                        ? Image.memory(_image!, fit: BoxFit.cover, width: double.infinity)
+                        : existingImage != null
+                        ? CachedNetworkImage(
+                            imageUrl: existingImage,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_photo_alternate_outlined, size: 40, color: scheme.primary),
+                              const SizedBox(height: 8),
+                              const Text('Elegir una foto'),
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+              if (_image != null || existingImage != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => setState(() {
+                      _image = null;
+                      _removeImage = true;
+                    }),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Quitar foto'),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _location,
+                maxLength: 100,
+                decoration: const InputDecoration(
+                  labelText: 'Ubicación aproximada (opcional)',
+                  hintText: 'Ej: Rosario, Santa Fe',
+                  helperText: 'Ciudad o barrio. Nunca tu dirección exacta.',
+                  prefixIcon: Icon(Icons.place_outlined),
+                ),
+              ),
+
+              _section('¿Qué tan urgente es?', subtitle: 'Lo indicás vos. Nadie más puede cambiarlo.'),
+              SegmentedButton<Urgency>(
+                segments: [for (final u in Urgency.values) ButtonSegment(value: u, label: Text(u.label))],
+                selected: {_urgency},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => setState(() => _urgency = v.first),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _urgencyReason,
+                maxLength: 500,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Motivo de la urgencia (opcional)',
+                  hintText: 'Ej: el turno de la operación es en dos semanas',
+                ),
+              ),
+
+              _section('¿Cómo te pueden ayudar?', subtitle: 'Elegí todas las que quieras.'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final h in HelpType.values.where((h) => h != HelpType.dinero))
+                    FilterChip(
+                      avatar: Icon(h.icon, size: 18),
+                      label: Text(h.label),
+                      selected: _helpTypes.contains(h),
+                      onSelected: (on) => setState(() => on ? _helpTypes.add(h) : _helpTypes.remove(h)),
+                    ),
+                ],
+              ),
+              if (helpMissing)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    'Elegí al menos una forma de ayuda o pedí colaboración económica',
+                    style: TextStyle(color: scheme.error, fontSize: 12),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _helpDescription,
+                maxLength: 1000,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Detalles de la ayuda (opcional)',
+                  hintText: 'Ej: talle de ropa, qué medicamento, en qué zona podés recibir cosas',
+                ),
+              ),
+
+              _section(
+                'Colaboración económica',
+                subtitle:
+                    'Opcional. Por ahora el dinero no pasa por MANO A MANO: '
+                    'te llega directo por el medio que indiques.',
+              ),
+              RadioGroup<PaymentMethod>(
+                groupValue: _payment,
+                onChanged: (v) => setState(() => _payment = v!),
+                child: Column(
+                  children: [
+                    for (final m in PaymentMethod.values)
+                      RadioListTile<PaymentMethod>(
+                        contentPadding: EdgeInsets.zero,
+                        value: m,
+                        title: Text(m.label),
+                      ),
+                  ],
+                ),
+              ),
+              if (_payment != PaymentMethod.none) ...[
+                TextFormField(
+                  controller: _paymentInfo,
+                  maxLength: 300,
+                  keyboardType: _payment == PaymentMethod.link ? TextInputType.url : TextInputType.text,
+                  decoration: InputDecoration(
+                    labelText: _payment == PaymentMethod.link ? 'Link de pago' : 'Alias, CBU o CVU',
+                    hintText: _payment == PaymentMethod.link
+                        ? 'https://link.mercadopago.com.ar/…'
+                        : 'mi.alias.mp',
+                  ),
+                  validator: (v) {
+                    if (_payment == PaymentMethod.none) return null;
+                    if (v == null || v.trim().isEmpty) return 'Completá este dato';
+                    if (_payment == PaymentMethod.link) {
+                      final uri = Uri.tryParse(v.trim());
+                      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+                        return 'Ingresá un link válido que empiece con https://';
+                      }
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _goal,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Objetivo en pesos (opcional)',
+                    helperText: 'Podés dejarlo vacío y recibir colaboraciones sin un monto fijo.',
+                    prefixText: r'$ ',
+                  ),
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return null;
+                    final n = _parseAmount(v);
+                    if (n == null || n <= 0 || n > 999999999999) return 'Ingresá un monto válido';
+                    return null;
+                  },
+                ),
+              ],
+
+              if (!_isEdit) ...[
+                const SizedBox(height: 20),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _acceptRules,
+                  onChanged: (v) => setState(() => _acceptRules = v ?? false),
+                  title: const Text('Mi historia es real y acepto las reglas de la comunidad.'),
+                  subtitle: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () => showCommunityRules(context),
+                      child: const Text('Leer las reglas'),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _saving ? null : _submit,
+                child: _saving
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : Text(_isEdit ? 'Guardar cambios' : 'Publicar mi historia'),
               ),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving ? null : _submit,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : Text(_isEdit ? 'Guardar cambios' : 'Publicar historia'),
-            ),
-          ],
+          ),
         ),
       ),
     );

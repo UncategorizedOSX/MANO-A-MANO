@@ -12,7 +12,6 @@ class Profile {
     this.avatarUrl,
     this.avatarPath,
     this.bio,
-    required this.showLocation,
     required this.allowComments,
     this.aliasChangedAt,
     required this.createdAt,
@@ -23,7 +22,6 @@ class Profile {
   final String? avatarUrl;
   final String? avatarPath;
   final String? bio;
-  final bool showLocation;
   final bool allowComments;
   final DateTime? aliasChangedAt;
   final DateTime createdAt;
@@ -41,7 +39,6 @@ class Profile {
         avatarUrl: m['avatar_url'] as String?,
         avatarPath: m['avatar_path'] as String?,
         bio: m['bio'] as String?,
-        showLocation: (m['show_location'] as bool?) ?? true,
         allowComments: (m['allow_comments'] as bool?) ?? true,
         aliasChangedAt: m['alias_changed_at'] == null
             ? null
@@ -74,7 +71,7 @@ class ProfileRepository {
   Future<Profile> fetch(String id) async {
     final row = await _db
         .from('profiles')
-        .select('id, alias, avatar_url, avatar_path, bio, show_location, '
+        .select('id, alias, avatar_url, avatar_path, bio, '
             'allow_comments, alias_changed_at, created_at')
         .eq('id', id)
         .single();
@@ -85,7 +82,6 @@ class ProfileRepository {
     required Profile current,
     String? alias,
     String? bio,
-    bool? showLocation,
     bool? allowComments,
     Uint8List? avatar,
     String? avatarExt,
@@ -93,7 +89,6 @@ class ProfileRepository {
     final data = <String, dynamic>{};
     if (alias != null && alias.trim() != current.alias) data['alias'] = alias.trim();
     if (bio != null) data['bio'] = bio.trim().isEmpty ? null : bio.trim();
-    if (showLocation != null) data['show_location'] = showLocation;
     if (allowComments != null) data['allow_comments'] = allowComments;
 
     String? oldAvatar;

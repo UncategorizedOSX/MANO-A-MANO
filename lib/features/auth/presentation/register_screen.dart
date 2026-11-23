@@ -101,85 +101,98 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(title: const Text('Crear cuenta')),
       body: Form(
         key: _form,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              'Sólo pedimos lo mínimo. Tu alias es tu identidad pública: '
-              'tu email y tu fecha de nacimiento nunca se muestran.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _alias,
-              maxLength: 30,
-              decoration: const InputDecoration(
-                labelText: 'Alias público', prefixText: '@', prefixIcon: Icon(Icons.person_outline)),
-              validator: Validators.alias,
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
-              validator: Validators.email,
-            ),
-            const SizedBox(height: 16),
-            InkWell(
-              onTap: _pickBirthDate,
-              borderRadius: BorderRadius.circular(14),
-              child: InputDecorator(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Sólo pedimos lo mínimo. Tu alias es tu identidad pública: '
+                'tu email y tu fecha de nacimiento nunca se muestran.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _alias,
+                maxLength: 30,
                 decoration: const InputDecoration(
-                  labelText: 'Fecha de nacimiento',
-                  prefixIcon: Icon(Icons.cake_outlined),
-                  helperText: 'Tenés que ser mayor de 18 años',
+                  labelText: 'Alias público',
+                  prefixText: '@',
+                  prefixIcon: Icon(Icons.person_outline),
                 ),
-                child: Text(_birthDate == null
-                    ? 'Seleccionar'
-                    : DateFormat('dd/MM/yyyy').format(_birthDate!)),
+                validator: Validators.alias,
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _password,
-              obscureText: _obscure,
-              decoration: InputDecoration(
-                labelText: 'Contraseña',
-                helperText: 'Mínimo 8 caracteres, con letras y números',
-                prefixIcon: const Icon(Icons.lock_outline),
-                suffixIcon: IconButton(
-                  icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-                  onPressed: () => setState(() => _obscure = !_obscure),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                validator: Validators.email,
+              ),
+              const SizedBox(height: 16),
+              InkWell(
+                onTap: _pickBirthDate,
+                borderRadius: BorderRadius.circular(14),
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Fecha de nacimiento',
+                    prefixIcon: Icon(Icons.cake_outlined),
+                    helperText: 'Tenés que ser mayor de 18 años',
+                  ),
+                  child: Text(
+                    _birthDate == null ? 'Seleccionar' : DateFormat('dd/MM/yyyy').format(_birthDate!),
+                  ),
                 ),
               ),
-              validator: Validators.password,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _password2,
-              obscureText: _obscure,
-              decoration: const InputDecoration(
-                  labelText: 'Repetir contraseña', prefixIcon: Icon(Icons.lock_outline)),
-              validator: (v) => v != _password.text ? 'Las contraseñas no coinciden' : null,
-            ),
-            const SizedBox(height: 8),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _acceptTerms,
-              onChanged: (v) => setState(() => _acceptTerms = v ?? false),
-              title: const Text('Declaro ser mayor de 18 años y acepto los términos de uso '
-                  'y la política de privacidad.'),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _loading ? null : _submit,
-              child: _loading
-                  ? const SizedBox(
-                      height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : const Text('Crear cuenta'),
-            ),
-          ],
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _password,
+                obscureText: _obscure,
+                decoration: InputDecoration(
+                  labelText: 'Contraseña',
+                  helperText: 'Mínimo 8 caracteres, con letras y números',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
+                validator: Validators.password,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _password2,
+                obscureText: _obscure,
+                decoration: const InputDecoration(
+                  labelText: 'Repetir contraseña',
+                  prefixIcon: Icon(Icons.lock_outline),
+                ),
+                validator: (v) => v != _password.text ? 'Las contraseñas no coinciden' : null,
+              ),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _acceptTerms,
+                onChanged: (v) => setState(() => _acceptTerms = v ?? false),
+                title: const Text(
+                  'Declaro ser mayor de 18 años y acepto los términos de uso '
+                  'y la política de privacidad.',
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _loading ? null : _submit,
+                child: _loading
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : const Text('Crear cuenta'),
+              ),
+            ],
+          ),
         ),
       ),
     );

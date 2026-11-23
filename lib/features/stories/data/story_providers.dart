@@ -1,88 +1,128 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../../core/supabase_providers.dart';
 import '../domain/story.dart';
+import 'story_query.dart';
 import 'story_repository.dart';
 
-class FeedFilter {
-  const FeedFilter({this.category, this.search = ''});
-  final StoryCategory? category;
-  final String search;
-}
+export 'story_query.dart';
 
-class FeedFilterNotifier extends Notifier<FeedFilter> {
+// ---------------------------------------------------------------------------
+// Parches optimistas: cuando alguien acompaña o guarda una historia, el cambio
+// se ve al instante en todas las listas y en el detalle, sin recargar.
+// ---------------------------------------------------------------------------
+typedef StoryPatch = ({bool supported, bool saved, int supportsCount});
+
+class StoryPatches extends Notifier<Map<String, StoryPatch>> {
   @override
-  FeedFilter build() => const FeedFilter();
+  Map<String, StoryPatch> build() {
+    ref.watch(currentUserIdProvider);
+    return const {};
+  }
 
-  void setCategory(StoryCategory? c) => state = FeedFilter(category: c, search: state.search);
-  void setSearch(String s) => state = FeedFilter(category: state.category, search: s);
+  void set(Story s) => state = {
+        ...state,
+        s.id: (supported: s.supportedByMe, saved: s.savedByMe, supportsCount: s.supportsCount),
+      };
+
+  void remove(String id) {
+    if (!state.containsKey(id)) return;
+    state = {...state}..remove(id);
+  }
+
+  /// Datos frescos del servidor reemplazan a los parches.
+  void forget(Iterable<String> ids) {
+    final keys = ids.where(state.containsKey).toList();
+    if (keys.isEmpty) return;
+    state = {...state}..removeWhere((k, _) => keys.contains(k));
+  }
 }
 
-final feedFilterProvider = NotifierProvider<FeedFilterNotifier, FeedFilter>(FeedFilterNotifier.new);
+final storyPatchesProvider =
+    NotifierProvider<StoryPatches, Map<String, StoryPatch>>(StoryPatches.new);
 
+Story applyPatch(Story s, StoryPatch? p) => p == null
+    ? s
+    : s.copyWith(supportedByMe: p.supported, savedByMe: p.saved, supportsCount: p.supportsCount);
+
+// ---------------------------------------------------------------------------
+// Listas paginadas
+// ---------------------------------------------------------------------------
 class FeedState {
-  const FeedState({required this.stories, required this.hasMore, this.loadingMore = false});
+  const FeedState({
+    required this.stories,
+    required this.hasMore,
+    this.loadingMore = false,
+    this.loadMoreError,
+  });
   final List<Story> stories;
   final bool hasMore;
   final bool loadingMore;
+  final Object? loadMoreError;
 
-  FeedState copyWith({List<Story>? stories, bool? hasMore, bool? loadingMore}) => FeedState(
+  FeedState copyWith({List<Story>? stories, bool? hasMore, bool? loadingMore, Object? loadMoreError}) =>
+      FeedState(
         stories: stories ?? this.stories,
         hasMore: hasMore ?? this.hasMore,
         loadingMore: loadingMore ?? this.loadingMore,
+        loadMoreError: loadMoreError,
       );
 }
 
-/// Feed paginado. Se reconstruye al cambiar filtros o usuario.
 class FeedController extends AsyncNotifier<FeedState> {
+  FeedController(this.query);
+  final StoryQuery query;
   int _page = 0;
+
+  StoryRepository get _repo => ref.read(storyRepositoryProvider);
 
   @override
   Future<FeedState> build() async {
     ref.watch(currentUserIdProvider);
-    final filter = ref.watch(feedFilterProvider);
     _page = 0;
-    final items = await ref
-        .read(storyRepositoryProvider)
-        .fetchFeed(page: 0, category: filter.category, search: filter.search);
+    final items = await _repo.fetchFeed(query, page: 0);
+    ref.read(storyPatchesProvider.notifier).forget(items.map((s) => s.id));
     return FeedState(stories: items, hasMore: items.length == StoryRepository.pageSize);
   }
 
-  Future<void> loadMore() async {
+  Future<void> loadMore({bool retry = false}) async {
     final current = state.value;
     if (current == null || !current.hasMore || current.loadingMore) return;
+    if (current.loadMoreError != null && !retry) return;
     state = AsyncData(current.copyWith(loadingMore: true));
     try {
-      final filter = ref.read(feedFilterProvider);
-      final next = await ref
-          .read(storyRepositoryProvider)
-          .fetchFeed(page: _page + 1, category: filter.category, search: filter.search);
+      final next = await _repo.fetchFeed(query, page: _page + 1);
       _page++;
       final seen = current.stories.map((s) => s.id).toSet();
       state = AsyncData(FeedState(
         stories: [...current.stories, ...next.where((s) => !seen.contains(s.id))],
         hasMore: next.length == StoryRepository.pageSize,
       ));
-    } catch (_) {
-      state = AsyncData(current.copyWith(loadingMore: false));
+    } catch (e) {
+      // No se oculta el error: la lista lo muestra al final con opción de reintentar.
+      state = AsyncData(current.copyWith(loadingMore: false, loadMoreError: e));
     }
-  }
-
-  /// Actualización optimista local de una historia (apoyo / guardado).
-  void patch(Story updated) {
-    final current = state.value;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(
-      stories: [for (final s in current.stories) s.id == updated.id ? updated : s],
-    ));
   }
 }
 
-final feedProvider = AsyncNotifierProvider<FeedController, FeedState>(FeedController.new);
+final feedProvider = AsyncNotifierProvider.autoDispose
+    .family<FeedController, FeedState, StoryQuery>(FeedController.new);
 
-final storyDetailProvider = FutureProvider.autoDispose.family<Story, String>((ref, id) {
+/// Invalida todas las listas (tras publicar, editar o borrar).
+/// Uso: `invalidateStoryLists(ref.invalidate)` desde un widget o un provider.
+void invalidateStoryLists(void Function(ProviderOrFamily) invalidate) {
+  invalidate(feedProvider);
+  invalidate(savedStoriesProvider);
+  invalidate(supportedStoriesProvider);
+  invalidate(authorStoriesProvider);
+}
+
+final storyDetailProvider = FutureProvider.autoDispose.family<Story, String>((ref, id) async {
   ref.watch(currentUserIdProvider);
-  return ref.watch(storyRepositoryProvider).fetchById(id);
+  final s = await ref.watch(storyRepositoryProvider).fetchById(id);
+  ref.read(storyPatchesProvider.notifier).forget([s.id]);
+  return s;
 });
 
 final storyUpdatesProvider =
@@ -95,40 +135,46 @@ final savedStoriesProvider = FutureProvider.autoDispose<List<Story>>((ref) {
   return ref.watch(storyRepositoryProvider).fetchSaved();
 });
 
+final supportedStoriesProvider = FutureProvider.autoDispose<List<Story>>((ref) {
+  ref.watch(currentUserIdProvider);
+  return ref.watch(storyRepositoryProvider).fetchSupported();
+});
+
 final authorStoriesProvider =
     FutureProvider.autoDispose.family<List<Story>, String>((ref, authorId) {
   return ref.watch(storyRepositoryProvider).fetchByAuthor(authorId);
 });
 
-/// Lógica compartida de "Acompañar" y "Guardar" con actualización optimista.
+/// "Acompañar" y "Guardar" con actualización optimista y reversión si falla.
 class StoryActions {
   StoryActions(this.ref);
   final Ref ref;
 
-  Future<Story> toggleSupport(Story s) async {
+  StoryPatches get _patches => ref.read(storyPatchesProvider.notifier);
+
+  Future<void> toggleSupport(Story s) async {
     final updated = s.copyWith(
       supportedByMe: !s.supportedByMe,
-      supportsCount: s.supportsCount + (s.supportedByMe ? -1 : 1),
+      supportsCount: (s.supportsCount + (s.supportedByMe ? -1 : 1)).clamp(0, 1 << 31),
     );
-    ref.read(feedProvider.notifier).patch(updated);
+    _patches.set(updated);
     try {
       await ref.read(storyRepositoryProvider).setSupported(s.id, updated.supportedByMe);
-      return updated;
-    } catch (e) {
-      ref.read(feedProvider.notifier).patch(s);
+      ref.invalidate(supportedStoriesProvider);
+    } catch (_) {
+      _patches.set(s);
       rethrow;
     }
   }
 
-  Future<Story> toggleSave(Story s) async {
+  Future<void> toggleSave(Story s) async {
     final updated = s.copyWith(savedByMe: !s.savedByMe);
-    ref.read(feedProvider.notifier).patch(updated);
+    _patches.set(updated);
     try {
       await ref.read(storyRepositoryProvider).setSaved(s.id, updated.savedByMe);
       ref.invalidate(savedStoriesProvider);
-      return updated;
-    } catch (e) {
-      ref.read(feedProvider.notifier).patch(s);
+    } catch (_) {
+      _patches.set(s);
       rethrow;
     }
   }

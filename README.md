@@ -7,6 +7,8 @@ dicen qué necesitan y reciben ayuda voluntaria: apoyo emocional, difusión y co
 
 **Stack:** Flutter 3.50 (Dart 3.14) · Supabase (Auth, PostgreSQL, Storage, RLS) · Riverpod 3 · go_router.
 
+Arquitectura, esquema de datos, riesgos y estado de cada fase: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+
 ## Qué incluye esta versión
 
 | Área | Funcionalidad |
@@ -87,7 +89,13 @@ flutter analyze && flutter test
 Pruebas de seguridad de la base (PostgreSQL 15+ local, sin Supabase):
 
 ```bash
-createdb mam_test && cat supabase/tests/supabase_stub.sql supabase/migrations/*.sql supabase/tests/rls_test.sql | psql -v ON_ERROR_STOP=1 -d mam_test
+supabase/tests/run.sh mam_test
+```
+
+Capturas de pantalla sin backend (datos de ejemplo sólo para la herramienta):
+
+```bash
+flutter test tool/screenshots/screenshots_test.dart --update-goldens
 ```
 
 Verifican, entre otras cosas: rechazo de menores de 18, que nadie pueda falsear montos ni

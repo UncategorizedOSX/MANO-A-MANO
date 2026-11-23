@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase_providers.dart';
 import '../domain/story.dart';
+import 'story_query.dart';
 
 final storyRepositoryProvider =
     Provider((ref) => StoryRepository(ref.watch(supabaseProvider)));
@@ -18,22 +19,44 @@ class StoryRepository {
 
   String get _uid => _db.auth.currentUser!.id;
 
-  Future<List<Story>> fetchFeed({
-    required int page,
-    StoryCategory? category,
-    String? search,
-  }) async {
+  /// Feed paginado. El orden por defecto es cronológico: ninguna historia queda
+  /// oculta por recibir poca interacción.
+  Future<List<Story>> fetchFeed(StoryQuery query, {required int page}) async {
     var q = _db.from('stories_feed').select().inFilter('status', ['active', 'completed']);
-    if (category != null) q = q.eq('category', category.name);
-    if (search != null && search.trim().isNotEmpty) {
-      final term = search.trim().replaceAll(RegExp(r'[%,()]'), ' ');
-      q = q.or('title.ilike.%$term%,body.ilike.%$term%');
-    }
+    if (query.category != null) q = q.eq('category', query.category!.name);
+    final term = query.search.trim().replaceAll(RegExp(r'[%,()*]'), ' ').trim();
+    if (term.isNotEmpty) q = q.or('title.ilike.%$term%,body.ilike.%$term%');
+    if (query.sort == StorySort.needsFunding) q = q.eq('needs_funding', true);
+
+    final ordered = switch (query.sort) {
+      StorySort.recent || StorySort.needsFunding => q.order('created_at', ascending: false),
+      StorySort.mostAccompanied => q
+          .order('supports_count', ascending: false)
+          .order('created_at', ascending: false),
+      StorySort.urgency => q
+          .order('urgency_level', ascending: false)
+          .order('created_at', ascending: false),
+    };
     final from = page * pageSize;
-    final rows = await q
-        .order('created_at', ascending: false)
-        .range(from, from + pageSize - 1);
+    final rows = await ordered.order('id').range(from, from + pageSize - 1);
     return rows.map(Story.fromMap).toList();
+  }
+
+  /// Historias que la persona acompaña.
+  Future<List<Story>> fetchSupported() async {
+    final rows = await _db
+        .from('supports')
+        .select('story_id')
+        .eq('user_id', _uid)
+        .order('created_at', ascending: false);
+    return _byIdsInOrder(rows.map((r) => r['story_id'] as String).toList());
+  }
+
+  Future<List<Story>> _byIdsInOrder(List<String> ids) async {
+    if (ids.isEmpty) return [];
+    final rows = await _db.from('stories_feed').select().inFilter('id', ids);
+    final byId = {for (final r in rows) r['id'] as String: Story.fromMap(r)};
+    return [for (final id in ids) if (byId[id] != null) byId[id]!];
   }
 
   Future<List<Story>> fetchByAuthor(String authorId) async {
@@ -46,16 +69,12 @@ class StoryRepository {
   }
 
   Future<List<Story>> fetchSaved() async {
-    final saved = await _db
+    final rows = await _db
         .from('saved_stories')
         .select('story_id')
         .eq('user_id', _uid)
         .order('created_at', ascending: false);
-    final ids = saved.map((r) => r['story_id'] as String).toList();
-    if (ids.isEmpty) return [];
-    final rows = await _db.from('stories_feed').select().inFilter('id', ids);
-    final byId = {for (final r in rows) r['id'] as String: Story.fromMap(r)};
-    return [for (final id in ids) if (byId[id] != null) byId[id]!];
+    return _byIdsInOrder(rows.map((r) => r['story_id'] as String).toList());
   }
 
   Future<Story> fetchById(String id) async {
@@ -146,9 +165,19 @@ class StoryRepository {
     return rows.map(StoryUpdate.fromMap).toList();
   }
 
-  Future<void> addUpdate(String storyId, String body) => _db
-      .from('story_updates')
-      .insert({'story_id': storyId, 'author_id': _uid, 'body': body.trim()});
+  Future<void> addUpdate(String storyId, String body, {UpdateKind kind = UpdateKind.novedad}) =>
+      _db.from('story_updates').insert({
+        'story_id': storyId,
+        'author_id': _uid,
+        'body': body.trim(),
+        'kind': kind.name,
+      });
+
+  /// Marca la necesidad como resuelta y deja registrado el mensaje del autor.
+  Future<void> markResolved(String storyId, String message) async {
+    await addUpdate(storyId, message, kind: UpdateKind.resuelta);
+    await setStatus(storyId, StoryStatus.completed);
+  }
 
   Future<void> report({
     required String targetType,

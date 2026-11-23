@@ -17,10 +17,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _busy = false;
 
-  Future<void> _toggle(Profile p, {bool? showLocation, bool? allowComments}) async {
+  Future<void> _toggle(Profile p, {bool? allowComments}) async {
     try {
-      await ref.read(profileRepositoryProvider).update(
-            current: p, showLocation: showLocation, allowComments: allowComments);
+      await ref.read(profileRepositoryProvider).update(current: p, allowComments: allowComments);
       ref.invalidate(myProfileProvider);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));
@@ -65,12 +64,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(),
           const ListTile(dense: true, title: Text('PRIVACIDAD')),
           if (profile != null) ...[
-            SwitchListTile(
-              secondary: const Icon(Icons.place_outlined),
-              title: const Text('Mostrar ubicación en mis historias'),
-              value: profile.showLocation,
-              onChanged: (v) => _toggle(profile, showLocation: v),
-            ),
             SwitchListTile(
               secondary: const Icon(Icons.chat_bubble_outline),
               title: const Text('Permitir comentarios en mis historias'),

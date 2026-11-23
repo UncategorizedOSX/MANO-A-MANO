@@ -35,16 +35,35 @@ do $$ begin
   if (select count(*) from private_profiles) <> 1 then raise exception 've datos privados ajenos'; end if;
 end $$;
 
-insert into stories(id,author_id,title,body,category,payment_method,payment_info,goal_amount, raised_amount)
+insert into stories(id,author_id,title,body,category,payment_method,payment_info,goal_amount,
+                    raised_amount,funding_updated_at,urgency_level,urgency_reason,help_types)
 values ('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-00000000000a',
  'Ayuda con tratamiento','Necesito ayuda para pagar un tratamiento médico urgente.','salud',
- 'link','https://mpago.la/abc',100000, 999999);
+ 'link','https://mpago.la/abc',100000, 999999, now(), 3, 'Turno en 10 días', '{dinero,difusion}');
+do $$ begin
+  if (select funding_updated_at from stories) is not null then raise exception 'fijó fecha de recaudación'; end if;
+  if (select count(*) from story_categories) <> 10 then raise exception 'categorías'; end if;
+  if not (select needs_funding from stories_feed) then raise exception 'needs_funding'; end if;
+end $$;
+-- Validaciones de Fase 1
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category,help_types) values
+ (auth.uid(),'Titulo valido','Cuerpo suficientemente largo aqui.','animales','{difusion}')$q$, 'foreign key');
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category,help_types) values
+ (auth.uid(),'Titulo valido','Cuerpo suficientemente largo aqui.','otros','{bitcoin}')$q$, 'help_types');
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category,help_types) values
+ (auth.uid(),'Titulo valido','Cuerpo suficientemente largo aqui.','otros','{}')$q$, 'help_types');
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category,help_types,urgency_level) values
+ (auth.uid(),'Titulo valido','Cuerpo suficientemente largo aqui.','otros','{difusion}',5)$q$, 'urgency_level');
+insert into story_updates(story_id,author_id,body,kind) values
+ ('11111111-1111-1111-1111-111111111111',auth.uid(),'¡Conseguí el turno!','ayuda_recibida');
+select pg_temp.expect_error($q$insert into story_updates(story_id,author_id,body,kind) values
+ ('11111111-1111-1111-1111-111111111111',auth.uid(),'x','inventado')$q$, 'kind');
 do $$ begin
   if (select raised_amount from stories) <> 0 then raise exception 'pudo falsear el monto'; end if;
 end $$;
 -- No puede crear historias en nombre de otro
-select pg_temp.expect_error($q$insert into stories(author_id,title,body,category) values
- ('00000000-0000-0000-0000-00000000000b','Titulo falso','Cuerpo suficientemente largo aqui.','otro')$q$, 'row-level security');
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category,help_types) values
+ ('00000000-0000-0000-0000-00000000000b','Titulo falso','Cuerpo suficientemente largo aqui.','otros','{difusion}')$q$, 'row-level security');
 -- No puede actualizar contadores (privilegio de columna)
 select pg_temp.expect_error($q$update stories set raised_amount = 5 where true$q$, 'permission denied');
 -- No puede colaborar con su propia historia
@@ -64,6 +83,8 @@ update stories set title='hackeado' where id='11111111-1111-1111-1111-1111111111
 do $$ begin
   if (select title from stories) = 'hackeado' then raise exception 'editó historia ajena'; end if;
 end $$;
+select pg_temp.expect_error($q$insert into story_updates(story_id,author_id,body) values
+ ('11111111-1111-1111-1111-111111111111',auth.uid(),'falsa novedad')$q$, 'row-level security');
 insert into supports(story_id,user_id) values ('11111111-1111-1111-1111-111111111111',auth.uid());
 insert into saved_stories(story_id,user_id) values ('11111111-1111-1111-1111-111111111111',auth.uid());
 insert into comments(story_id,author_id,body) values ('11111111-1111-1111-1111-111111111111',auth.uid(),'¡Fuerza!');
@@ -102,6 +123,7 @@ do $$ begin
   if (select raised_amount from stories) <> 5000 or (select contributors_count from stories) <> 1 then
     raise exception 'no sumó aporte confirmado';
   end if;
+  if (select funding_updated_at from stories) is null then raise exception 'sin fecha de recaudación'; end if;
 end $$;
 -- Ana puede borrar comentario en su historia
 delete from comments where story_id='11111111-1111-1111-1111-111111111111';
@@ -111,6 +133,9 @@ end $$;
 -- Completar historia: ya no recibe aportes; no puede autodesocultarse
 update stories set status='completed' where true;
 select pg_temp.expect_error($q$update stories set status='hidden' where true$q$, 'no permitido');
+do $$ begin
+  if (select needs_funding from stories_feed) then raise exception 'resuelta sigue necesitando'; end if;
+end $$;
 \echo 'OK revisión del autor'
 
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);

@@ -4,13 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
-import '../../../core/utils/errors.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/common.dart';
-import '../data/story_providers.dart';
-import '../domain/story.dart';
-import 'share_story.dart';
+import '../../../../core/utils/errors.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/common.dart';
+import '../../data/story_providers.dart';
+import '../../domain/story.dart';
+import '../share_story.dart';
+import 'story_badges.dart';
 
+/// Tarjeta del feed: la foto y el relato tienen el protagonismo.
 class StoryCard extends ConsumerWidget {
   const StoryCard({super.key, required this.story});
   final Story story;
@@ -26,7 +28,7 @@ class StoryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final s = story;
+    final s = applyPatch(story, ref.watch(storyPatchesProvider.select((m) => m[story.id])));
     final actions = ref.read(storyActionsProvider);
 
     return Card(
@@ -35,52 +37,61 @@ class StoryCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Autor
-            ListTile(
-              onTap: () => context.push('/user/${s.authorId}'),
-              leading: AppAvatar(url: s.authorAvatarUrl, alias: s.authorAlias),
-              title: Text('@${s.authorAlias}',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text([
-                timeago.format(s.createdAt, locale: 'es'),
-                if (s.location != null) s.location!,
-              ].join(' · ')),
-              trailing: _CategoryChip(category: s.category),
-            ),
             if (s.imageUrl != null)
               AspectRatio(
-                aspectRatio: 4 / 3,
+                aspectRatio: 16 / 10,
                 child: CachedNetworkImage(
                   imageUrl: s.imageUrl!,
                   fit: BoxFit.cover,
                   placeholder: (_, _) =>
                       ColoredBox(color: theme.colorScheme.surfaceContainerHighest),
-                  errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined),
+                  errorWidget: (_, _, _) => ColoredBox(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: const Icon(Icons.broken_image_outlined),
+                  ),
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (s.status == StoryStatus.completed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Chip(
-                        avatar: const Icon(Icons.celebration_outlined, size: 18),
-                        label: Text(s.status.label),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    CategoryBadge(category: s.category),
+                    if (s.status == StoryStatus.active && s.urgency != Urgency.canWait)
+                      UrgencyBadge(urgency: s.urgency),
+                    if (s.status != StoryStatus.active) StatusBadge(status: s.status),
+                  ]),
+                  const SizedBox(height: 12),
                   Text(s.title,
                       style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w700, height: 1.2)),
+                          ?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
                   const SizedBox(height: 8),
                   Text(s.body,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
-                  if (s.paymentMethod != PaymentMethod.none) ...[
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.45)),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () => context.push('/user/${s.authorId}'),
+                    child: Row(children: [
+                      AppAvatar(url: s.authorAvatarUrl, alias: s.authorAlias, radius: 14),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          [
+                            '@${s.authorAlias}',
+                            timeago.format(s.createdAt, locale: 'es'),
+                            if (s.location != null) s.location!,
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ]),
+                  ),
+                  if (s.wantsMoney) ...[
                     const SizedBox(height: 14),
                     FundingProgress(
                       raised: s.raisedAmount,
@@ -90,24 +101,33 @@ class StoryCard extends ConsumerWidget {
                       compact: true,
                     ),
                   ],
+                  if (s.acceptsContributions) ...[
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      onPressed: () => context.push('/story/${s.id}/contribute'),
+                      icon: const Icon(Icons.volunteer_activism, size: 20),
+                      label: const Text('Quiero ayudar'),
+                    ),
+                  ],
                 ],
               ),
             ),
-            // Acciones
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 8, 8),
+              padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _ActionButton(
                     icon: s.supportedByMe ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
                     label: s.supportsCount > 0 ? formatCount(s.supportsCount) : 'Acompañar',
                     active: s.supportedByMe,
-                    tooltip: 'Acompañar',
+                    tooltip: s.supportedByMe ? 'Dejar de acompañar' : 'Acompañar',
                     onTap: () => _run(context, () => actions.toggleSupport(s)),
                   ),
                   _ActionButton(
                     icon: Icons.chat_bubble_outline,
-                    label: s.commentsCount > 0 ? formatCount(s.commentsCount) : 'Comentar',
+                    label: s.commentsCount > 0 ? formatCount(s.commentsCount) : '',
                     tooltip: 'Comentar',
                     onTap: () => context.push('/story/${s.id}/comments'),
                   ),
@@ -122,42 +142,12 @@ class StoryCard extends ConsumerWidget {
                     color: s.savedByMe ? theme.colorScheme.primary : null,
                     onPressed: () => _run(context, () => actions.toggleSave(s)),
                   ),
-                  const Spacer(),
-                  if (s.acceptsContributions)
-                    FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-                      onPressed: () => context.push('/story/${s.id}/contribute'),
-                      child: const Text('Colaborar'),
-                    ),
                 ],
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({required this.category});
-  final StoryCategory category;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(category.icon, size: 14, color: scheme.onSecondaryContainer),
-        const SizedBox(width: 4),
-        Text(category.label,
-            style: TextStyle(fontSize: 12, color: scheme.onSecondaryContainer)),
-      ]),
     );
   }
 }
@@ -178,13 +168,14 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? Theme.of(context).colorScheme.primary : null;
+    final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tooltip,
       child: TextButton.icon(
         style: TextButton.styleFrom(
-          foregroundColor: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+          foregroundColor: active ? scheme.primary : scheme.onSurfaceVariant,
           padding: const EdgeInsets.symmetric(horizontal: 10),
+          minimumSize: const Size(48, 48),
         ),
         onPressed: onTap,
         icon: Icon(icon, size: 22),
