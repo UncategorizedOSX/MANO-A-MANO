@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mano_a_mano/core/brand/brand_mark.dart';
 import 'package:mano_a_mano/core/supabase_providers.dart';
 import 'package:mano_a_mano/core/theme/app_theme.dart';
+import 'package:mano_a_mano/features/auth/presentation/alias_screen.dart';
 import 'package:mano_a_mano/features/onboarding/data/onboarding_repository.dart';
 import 'package:mano_a_mano/features/onboarding/presentation/welcome_screen.dart';
 import 'package:mano_a_mano/features/stories/domain/story.dart';
@@ -125,5 +126,30 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('25%'), findsOneWidget);
+  });
+
+  testWidgets('Elegí tu alias: valida alias, edad y reglas antes de ir al servidor', (tester) async {
+    await tester.pumpWidget(_app(const AliasScreen()));
+    expect(find.text('Elegí tu alias'), findsOneWidget);
+    expect(find.textContaining('No te pedimos email'), findsOneWidget);
+
+    final enter = find.text('Entrar a MANO A MANO');
+    await tester.ensureVisible(enter);
+    await tester.tap(enter);
+    await tester.pump();
+    expect(find.text('Elegí un alias'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'luz_del_sur');
+    await tester.ensureVisible(enter);
+    await tester.tap(enter);
+    await tester.pump();
+    // Sin declarar mayoría de edad no avanza (no hay Supabase en el test).
+    expect(find.text('MANO A MANO es sólo para personas mayores de 18 años.'), findsOneWidget);
+
+    await tester.tap(find.text('Soy mayor de 18 años'));
+    await tester.ensureVisible(enter);
+    await tester.tap(enter);
+    await tester.pump();
+    expect(find.text('Para entrar, aceptá las reglas de la comunidad.'), findsOneWidget);
   });
 }

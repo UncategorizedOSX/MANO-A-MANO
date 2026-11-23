@@ -25,6 +25,16 @@ insert into auth.users(id,email,raw_user_meta_data) values
  ('00000000-0000-0000-0000-00000000000b','beto@x.com','{"alias":"beto","birth_date":"1985-01-01"}');
 select pg_temp.expect_error($q$insert into auth.users(email,raw_user_meta_data) values
   ('ana2@x.com','{"alias":"ANA","birth_date":"1990-05-01"}')$q$, 'duplicate');
+-- Acceso sólo con alias (usuario anónimo): requiere declarar mayoría de edad
+select pg_temp.expect_error($q$insert into auth.users(email,raw_user_meta_data) values
+  (null,'{"alias":"sin_declarar"}')$q$, 'mayor de 18');
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('00000000-0000-0000-0000-00000000000c',null,'{"alias":"carla_anonima","adult_confirmed":true}');
+do $$ begin
+  if not exists (select 1 from profiles where alias='carla_anonima') then raise exception 'no creó perfil anónimo'; end if;
+  if (select adult_declared_at from private_profiles where id='00000000-0000-0000-0000-00000000000c') is null then
+    raise exception 'no registró la declaración de edad'; end if;
+end $$;
 \echo 'OK registro y edad mínima'
 
 -- ===== Como ANA =====
@@ -158,6 +168,16 @@ select pg_temp.expect_error($q$insert into storage.objects(bucket_id,name) value
  ('avatars','00000000-0000-0000-0000-00000000000a/x.jpg')$q$, 'row-level security');
 \echo 'OK storage'
 
+-- Límites anti-spam: Carla (anónima) puede publicar 3 historias por día
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c',false);
+set role authenticated;
+insert into stories(author_id,title,body,category,help_types)
+  select auth.uid(),'Historia número '||g,'Cuerpo suficientemente largo para validar.','otros','{difusion}'
+  from generate_series(1,3) g;
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category,help_types) values
+ (auth.uid(),'Cuarta historia','Cuerpo suficientemente largo para validar.','otros','{difusion}')$q$, 'límite');
+\echo 'OK límites anti-spam'
+
 -- Anónimo no lee nada
 reset role;
 set role anon;
@@ -172,7 +192,8 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a'
 select public.delete_my_account();
 reset role;
 do $$ begin
-  if exists (select 1 from stories) or exists (select 1 from profiles where alias='ana_maria') then
+  if exists (select 1 from stories where author_id='00000000-0000-0000-0000-00000000000a')
+     or exists (select 1 from profiles where alias='ana_maria') then
     raise exception 'no se eliminó en cascada';
   end if;
 end $$;

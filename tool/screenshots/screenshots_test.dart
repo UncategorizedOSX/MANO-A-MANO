@@ -14,6 +14,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mano_a_mano/core/supabase_providers.dart';
 import 'package:mano_a_mano/core/theme/app_theme.dart';
+import 'package:mano_a_mano/features/auth/presentation/alias_screen.dart';
 import 'package:mano_a_mano/features/auth/presentation/login_screen.dart';
 import 'package:mano_a_mano/features/home/presentation/home_shell.dart';
 import 'package:mano_a_mano/features/onboarding/presentation/splash_screen.dart';
@@ -183,6 +184,7 @@ void main() {
 
   testWidgets('00 splash', (t) => _shot(t, '00_splash', const SplashScreen()));
   testWidgets('06 login', (t) => _shot(t, '06_login', const LoginScreen()));
+  testWidgets('09 alias', (t) => _shot(t, '09_alias', const AliasScreen()));
   testWidgets('07 cargando', (t) => _shot(t, '07_cargando', const HomeShell(), settle: false, repo: _LoadingRepo()));
   // Estado de carga de una foto: se ve el blurhash con la proporción real.
   // (La URL no existe a propósito: en las capturas no se usan fotos de ejemplo.)

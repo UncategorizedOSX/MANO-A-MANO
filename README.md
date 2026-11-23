@@ -14,7 +14,7 @@ Identidad visual (logo, paleta, tipografía, íconos, ilustraciones, fotos y mov
 
 | Área | Funcionalidad |
 |---|---|
-| Cuenta | Registro (alias, email, contraseña, fecha de nacimiento: **18+ validado en el servidor**), login, logout, recuperar contraseña por deep link, editar perfil y foto, cambio de alias cada 30 días, eliminar cuenta (borra datos e imágenes). |
+| Cuenta | **Entrada sólo con alias** + declaración de mayoría de edad (cuenta anónima de Supabase); opción de proteger la cuenta con email; login, logout, recuperar contraseña por deep link, editar perfil y foto, cambio de alias cada 30 días, eliminar cuenta (borra datos e imágenes). |
 | Privacidad | El alias es la única identidad pública. Email y fecha de nacimiento nunca se exponen (tabla `private_profiles`, sólo la ve su dueño). Opción de ocultar ubicación y desactivar comentarios. |
 | Feed | Historias paginadas, filtro por categoría, búsqueda, pull-to-refresh. Cada tarjeta: foto, título, alias, ubicación aproximada, categoría, relato, objetivo, reunido, %, colaboradores, y botones Colaborar / Acompañar / Comentar / Compartir / Guardar. |
 | Historias | Crear/editar/eliminar con foto opcional, marcar "objetivo cumplido", cerrar/reabrir, **actualizaciones** para contar cómo sigue y el desenlace. |
@@ -67,8 +67,10 @@ Nota: desde Flutter 3.47 Material vive en el paquete `material_ui`, por eso los 
 1. Crear un proyecto en <https://supabase.com>.
 2. Ejecutar `supabase/migrations/20261123000000_initial_schema.sql`
    (SQL Editor, o `supabase link` + `supabase db push` con la CLI).
-3. **Authentication → URL Configuration → Redirect URLs:** agregar `app.manoamano://auth-callback`.
-4. **Authentication → Providers → Email:** dejar activada la confirmación de email (recomendado).
+3. **Authentication → Sign In / Providers:** activar **Allow anonymous sign-ins** (la entrada
+   principal es sólo con alias, sin email). Recomendado antes de publicar: activar CAPTCHA.
+4. **Authentication → URL Configuration → Redirect URLs:** agregar `app.manoamano://auth-callback`
+   (lo usa quien protege su cuenta con email).
 5. Copiar la URL del proyecto y la **publishable key** (Project Settings → API Keys).
 
 ### 2. App

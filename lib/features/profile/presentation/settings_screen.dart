@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/supabase_providers.dart';
@@ -27,6 +28,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _signOut() async {
+    final repo = ref.read(authRepositoryProvider);
+    if (repo.isAnonymous) {
+      final ok = await confirmDialog(
+        context,
+        title: '¿Cerrar sesión?',
+        message:
+            'Tu cuenta no tiene email: si cerrás sesión no vas a poder volver a entrar '
+            'con este alias. Te recomendamos protegerla primero.',
+        confirm: 'Cerrar sesión igual',
+        destructive: true,
+      );
+      if (!ok) return;
+    }
+    await repo.signOut();
+  }
+
   Future<void> _deleteAccount() async {
     final ok = await confirmDialog(
       context,
@@ -51,19 +69,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(myProfileProvider).value;
-    final email = ref.watch(supabaseProvider).auth.currentUser?.email;
+    final user = ref.watch(supabaseProvider).auth.currentUser;
+    final email = user?.email;
+    final anonymous = user?.isAnonymous ?? false;
     return Scaffold(
       appBar: AppBar(title: const Text('Configuración')),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(
           children: [
-            ListTile(
-              leading: const Icon(AppIcons.email),
-              title: const Text('Email de la cuenta'),
-              subtitle: Text('${email ?? ''}\nPrivado: nadie más lo ve'),
-              isThreeLine: true,
-            ),
+            if (anonymous)
+              Card(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+                  leading: const Icon(AppIcons.privacy),
+                  title: const Text(
+                    'Tu cuenta está sólo en este teléfono',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Protegela con un email para no perderla si cambiás de celular.'),
+                  trailing: const Icon(AppIcons.chevronRight),
+                  onTap: () => context.push('/protect-account'),
+                ),
+              )
+            else
+              ListTile(
+                leading: const Icon(AppIcons.email),
+                title: const Text('Email de la cuenta'),
+                subtitle: Text('${email ?? ''}\nPrivado: nadie más lo ve'),
+                isThreeLine: true,
+              ),
             const Divider(),
             const ListTile(dense: true, title: Text('PRIVACIDAD')),
             if (profile != null) ...[
@@ -78,7 +114,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ListTile(
               leading: const Icon(AppIcons.logout),
               title: const Text('Cerrar sesión'),
-              onTap: () => ref.read(authRepositoryProvider).signOut(),
+              onTap: _signOut,
             ),
             ListTile(
               leading: Icon(AppIcons.deleteForever, color: Theme.of(context).colorScheme.error),

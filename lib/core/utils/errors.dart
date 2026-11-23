@@ -10,14 +10,27 @@ String friendlyError(Object error) {
     }
     if (m.contains('already registered')) return 'Ese email ya tiene una cuenta.';
     if (m.contains('mayor de 18')) return 'Tenés que ser mayor de 18 años.';
-    if (m.contains('database error saving new user')) {
-      return 'No pudimos crear la cuenta. Probá con otro alias.';
+    if (m.contains('anonymous sign-ins are disabled')) {
+      return 'El acceso con alias todavía no está habilitado en el servidor '
+          '(Supabase → Authentication → "Allow anonymous sign-ins").';
     }
+    if (m.contains('database error saving new user')) {
+      return 'No pudimos crear tu cuenta. Probá con otro alias; si sigue pasando, '
+          'el servidor no está configurado por completo.';
+    }
+    if (m.contains('rate limit')) return 'Demasiados intentos seguidos. Esperá unos minutos.';
     return error.message;
   }
   if (error is PostgrestException) {
     if (error.code == '23505') return 'Ese valor ya está en uso.';
     if (error.code == 'P0001') return error.message;
+    // Función o tabla inexistente: faltan las migraciones de la base de datos.
+    if (error.code == 'PGRST202' ||
+        error.code == 'PGRST205' ||
+        error.code == '42P01' ||
+        error.code == '42883') {
+      return 'El servidor todavía no está configurado (faltan las migraciones de la base de datos).';
+    }
     return 'Error del servidor. Intentá de nuevo.';
   }
   if (error is StorageException) return 'No se pudo subir la imagen: ${error.message}';

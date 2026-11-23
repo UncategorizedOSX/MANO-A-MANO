@@ -60,7 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const Center(child: BrandMark(size: 76)),
                   const SizedBox(height: 18),
                   Text(
-                    'Qué bueno verte',
+                    'Entrar con mi email',
                     textAlign: TextAlign.center,
                     style: AppTheme.display(context, size: 30),
                   ),
@@ -118,8 +118,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
-                    onPressed: () => context.push('/register'),
-                    child: const Text('Crear una cuenta'),
+                    onPressed: () => context.go('/alias'),
+                    child: const Text('Entrar sólo con un alias'),
                   ),
                 ],
               ),

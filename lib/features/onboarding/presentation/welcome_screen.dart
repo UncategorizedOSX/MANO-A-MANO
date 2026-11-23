@@ -82,7 +82,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     children: [
                       const BrandWordmark(markSize: 26, fontSize: 15),
                       const Spacer(),
-                      TextButton(onPressed: () => _go('/login'), child: const Text('Ingresar')),
+                      TextButton(onPressed: () => _go('/login'), child: const Text('Tengo cuenta con email')),
                     ],
                   ),
                 ),
@@ -158,18 +158,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       children: [
                         FilledButton(
                           onPressed: _last
-                              ? () => _go('/register')
+                              ? () => _go('/alias')
                               : () => _pages.nextPage(
                                   duration: medium + const Duration(milliseconds: 60),
                                   curve: Motion.curve,
                                 ),
-                          child: Text(_last ? 'Crear mi cuenta' : 'Siguiente'),
+                          child: Text(_last ? 'Elegir mi alias' : 'Siguiente'),
                         ),
                         if (_last) ...[
                           const SizedBox(height: 10),
-                          OutlinedButton(
-                            onPressed: () => _go('/login'),
-                            child: const Text('Ya tengo cuenta'),
+                          Text(
+                            'Sin email, sin contraseña, sin trámites.',
+                            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                           ),
                         ],
                       ],

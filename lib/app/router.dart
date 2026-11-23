@@ -12,7 +12,8 @@ import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/password_screens.dart';
-import '../features/auth/presentation/register_screen.dart';
+import '../features/auth/presentation/alias_screen.dart';
+import '../features/auth/presentation/protect_account_screen.dart';
 import '../features/comments/presentation/comments_screen.dart';
 import '../features/contributions/presentation/contribute_screen.dart';
 import '../features/contributions/presentation/review_contributions_screen.dart';
@@ -42,7 +43,7 @@ class AuthRefresh extends ChangeNotifier {
   }
 }
 
-const _publicRoutes = {'/welcome', '/login', '/register', '/forgot-password'};
+const _publicRoutes = {'/welcome', '/alias', '/login', '/forgot-password'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(supabaseProvider).auth;
@@ -63,7 +64,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (!loggedIn) {
         if (_publicRoutes.contains(loc)) return null;
-        return ref.read(welcomeSeenProvider) ? '/login' : '/welcome';
+        return ref.read(welcomeSeenProvider) ? '/alias' : '/welcome';
       }
       if (_publicRoutes.contains(loc)) return '/';
       return null;
@@ -77,7 +78,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => ActivityScreen(initialTab: s.uri.queryParameters['tab'] == '1' ? 1 : 0),
       ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/alias', builder: (_, _) => const AliasScreen()),
+      GoRoute(path: '/protect-account', builder: (_, _) => const ProtectAccountScreen()),
       GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: '/reset-password', builder: (_, _) => const ResetPasswordScreen()),
       GoRoute(path: '/create', builder: (_, _) => const StoryFormScreen()),

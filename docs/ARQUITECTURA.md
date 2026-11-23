@@ -175,3 +175,10 @@ Fraunces + Nunito Sans, íconos Lucide vía `AppIcons`, 7 ilustraciones propias,
 en el teléfono (sin EXIF, miniatura y blurhash; migración `20261124090000_imagenes_optimizadas.sql`),
 esqueletos de carga, transiciones y animaciones que respetan "quitar animaciones".
 Hallazgo: `phosphor_flutter` 2.1 no compila con Flutter 3.50 (`IconData` es `final`); se usó Lucide.
+
+### Acceso sólo con alias (24/11/2026)
+Decisión del producto: entrar sin email ni contraseña. Se usan **usuarios anónimos de Supabase
+Auth** (cuenta real; RLS sin cambios). Mayoría de edad por declaración explícita. Opción de
+proteger la cuenta vinculando email. Migración `20261124120000_acceso_solo_alias.sql` con límites
+anti-spam (3 historias/día, 30 comentarios/hora, 10 novedades/día, 20 aportes/día, 20 denuncias/día).
+Riesgo: más fácil crear cuentas descartables → activar CAPTCHA de Supabase antes de publicar.
