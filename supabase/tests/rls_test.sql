@@ -1,0 +1,144 @@
+-- Pruebas de reglas de negocio y RLS. Ejecutar sobre stub + migración.
+\set ON_ERROR_STOP on
+\set QUIET on
+
+create or replace function pg_temp.expect_error(p_sql text, p_like text) returns void
+language plpgsql as $$
+begin
+  execute p_sql;
+  raise exception 'ESPERABA ERROR (%): %', p_like, p_sql;
+exception when others then
+  if sqlerrm like 'ESPERABA ERROR%' then raise; end if;
+  if sqlerrm not ilike '%' || p_like || '%' then
+    raise exception 'Error inesperado para %: %', p_sql, sqlerrm;
+  end if;
+end $$;
+grant execute on function pg_temp.expect_error(text, text) to authenticated;
+
+-- Registro: menor de edad rechazado
+select pg_temp.expect_error($q$insert into auth.users(id,email,raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000f','kid@x.com','{"alias":"nene","birth_date":"2015-01-01"}')$q$,
+  'mayor de 18');
+-- Registro válido de dos usuarios
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('00000000-0000-0000-0000-00000000000a','ana@x.com','{"alias":"ana","birth_date":"1990-05-01"}'),
+ ('00000000-0000-0000-0000-00000000000b','beto@x.com','{"alias":"beto","birth_date":"1985-01-01"}');
+select pg_temp.expect_error($q$insert into auth.users(email,raw_user_meta_data) values
+  ('ana2@x.com','{"alias":"ANA","birth_date":"1990-05-01"}')$q$, 'duplicate');
+\echo 'OK registro y edad mínima'
+
+-- ===== Como ANA =====
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+
+do $$ begin
+  if (select count(*) from private_profiles) <> 1 then raise exception 've datos privados ajenos'; end if;
+end $$;
+
+insert into stories(id,author_id,title,body,category,payment_method,payment_info,goal_amount, raised_amount)
+values ('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-00000000000a',
+ 'Ayuda con tratamiento','Necesito ayuda para pagar un tratamiento médico urgente.','salud',
+ 'link','https://mpago.la/abc',100000, 999999);
+do $$ begin
+  if (select raised_amount from stories) <> 0 then raise exception 'pudo falsear el monto'; end if;
+end $$;
+-- No puede crear historias en nombre de otro
+select pg_temp.expect_error($q$insert into stories(author_id,title,body,category) values
+ ('00000000-0000-0000-0000-00000000000b','Titulo falso','Cuerpo suficientemente largo aqui.','otro')$q$, 'row-level security');
+-- No puede actualizar contadores (privilegio de columna)
+select pg_temp.expect_error($q$update stories set raised_amount = 5 where true$q$, 'permission denied');
+-- No puede colaborar con su propia historia
+select pg_temp.expect_error($q$insert into contributions(story_id,contributor_id,amount) values
+ ('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-00000000000a',10)$q$, 'propia historia');
+-- No puede cambiar su estado de cuenta
+select pg_temp.expect_error($q$update profiles set account_status='suspended' where id=auth.uid()$q$, 'permission denied');
+-- Cambio de alias: primero sí, segundo no
+update profiles set alias='ana_maria' where id=auth.uid();
+select pg_temp.expect_error($q$update profiles set alias='ana_otra' where id=auth.uid()$q$, '30 días');
+\echo 'OK reglas del autor'
+
+-- ===== Como BETO =====
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+-- No ve email en ningún lado / no puede editar historia ajena
+update stories set title='hackeado' where id='11111111-1111-1111-1111-111111111111';
+do $$ begin
+  if (select title from stories) = 'hackeado' then raise exception 'editó historia ajena'; end if;
+end $$;
+insert into supports(story_id,user_id) values ('11111111-1111-1111-1111-111111111111',auth.uid());
+insert into saved_stories(story_id,user_id) values ('11111111-1111-1111-1111-111111111111',auth.uid());
+insert into comments(story_id,author_id,body) values ('11111111-1111-1111-1111-111111111111',auth.uid(),'¡Fuerza!');
+select pg_temp.expect_error($q$insert into supports(story_id,user_id) values
+ ('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-00000000000a')$q$, 'row-level security');
+-- Aporte: se fuerza a pending aunque intente confirmarlo
+insert into contributions(id,story_id,contributor_id,amount,status,is_anonymous) values
+ ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111',auth.uid(),5000,'confirmed',true);
+do $$ begin
+  if (select status from contributions) <> 'pending' then raise exception 'autoconfirmó aporte'; end if;
+  if (select raised_amount from stories) <> 0 then raise exception 'pending sumó'; end if;
+end $$;
+-- No puede confirmar su propio aporte
+update contributions set status='confirmed' where id='22222222-2222-2222-2222-222222222222';
+do $$ begin
+  if (select status from contributions) <> 'pending' then raise exception 'confirmó su propio aporte'; end if;
+end $$;
+do $$ declare r record; begin
+  select * into r from stories_feed;
+  if not r.supported_by_me or not r.saved_by_me or r.supports_count <> 1 or r.comments_count <> 1 then
+    raise exception 'vista/contadores incorrectos: %', row_to_json(r);
+  end if;
+end $$;
+\echo 'OK interacciones del lector'
+
+-- ===== ANA confirma =====
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+do $$ begin
+  if (select contributor_alias from contributions_with_alias) is not null then
+    raise exception 'anónimo expuesto al autor';
+  end if;
+end $$;
+update contributions set status='confirmed' where id='22222222-2222-2222-2222-222222222222';
+select pg_temp.expect_error($q$update contributions set amount=1 where true$q$, 'permission denied');
+do $$ begin
+  if (select raised_amount from stories) <> 5000 or (select contributors_count from stories) <> 1 then
+    raise exception 'no sumó aporte confirmado';
+  end if;
+end $$;
+-- Ana puede borrar comentario en su historia
+delete from comments where story_id='11111111-1111-1111-1111-111111111111';
+do $$ begin
+  if (select comments_count from stories) <> 0 then raise exception 'contador comentarios'; end if;
+end $$;
+-- Completar historia: ya no recibe aportes; no puede autodesocultarse
+update stories set status='completed' where true;
+select pg_temp.expect_error($q$update stories set status='hidden' where true$q$, 'no permitido');
+\echo 'OK revisión del autor'
+
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select pg_temp.expect_error($q$insert into contributions(story_id,contributor_id,amount) values
+ ('11111111-1111-1111-1111-111111111111',auth.uid(),10)$q$, 'no está recibiendo');
+-- Storage: sólo su carpeta
+insert into storage.objects(bucket_id,name) values ('avatars','00000000-0000-0000-0000-00000000000b/a.jpg');
+select pg_temp.expect_error($q$insert into storage.objects(bucket_id,name) values
+ ('avatars','00000000-0000-0000-0000-00000000000a/x.jpg')$q$, 'row-level security');
+\echo 'OK storage'
+
+-- Anónimo no lee nada
+reset role;
+set role anon;
+select pg_temp.expect_error($q$select * from stories$q$, 'permission denied');
+do $$ begin if not public.is_alias_available('libre') then raise exception 'alias'; end if; end $$;
+\echo 'OK anon'
+
+-- Eliminar cuenta (cascada)
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+select public.delete_my_account();
+reset role;
+do $$ begin
+  if exists (select 1 from stories) or exists (select 1 from profiles where alias='ana_maria') then
+    raise exception 'no se eliminó en cascada';
+  end if;
+end $$;
+\echo 'OK eliminar cuenta'
+\echo 'TODAS LAS PRUEBAS PASARON'
