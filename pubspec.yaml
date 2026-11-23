@@ -47,6 +47,12 @@ dependencies:
   url_launcher: ^6.3.3
   timeago: ^3.7.1
   shared_preferences: ^2.5.6
+  flutter_svg: ^2.5.0
+  animations: ^3.0.0
+  image: ^4.13.1
+  blurhash_dart: ^1.2.1
+  flutter_blurhash: ^0.9.1
+  lucide_icons_flutter: ^4.0.3
 
 dev_dependencies:
   flutter_test:
@@ -64,7 +70,17 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  assets:
+    - assets/brand/
+    - assets/illustrations/
+
   fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces-Bold.ttf
+          weight: 700
     - family: NunitoSans
       fonts:
         - asset: assets/fonts/NunitoSans-Regular.ttf

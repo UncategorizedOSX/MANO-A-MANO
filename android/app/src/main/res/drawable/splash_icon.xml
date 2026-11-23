@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Isotipo de MANO A MANO para el splash del sistema (Android 12+) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+  <group android:translateX="87.0" android:translateY="87.0" android:scaleX="0.95" android:scaleY="0.95">
+    <path android:pathData="M43 105 C 50 101, 56 97, 60 94 C 80 80, 103 64, 103 42 C 103 27, 92 17, 79 17 C 71 17, 66 21, 63.5 27" android:strokeColor="#8CC7A1" android:strokeWidth="12"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+    <path android:pathData="M77 105 C 70 101, 64 97, 60 94 C 40 80, 17 64, 17 42 C 17 27, 28 17, 41 17 C 49 17, 54 21, 56.5 27" android:strokeColor="#1F5A44" android:strokeWidth="20"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+    <path android:pathData="M77 105 C 70 101, 64 97, 60 94 C 40 80, 17 64, 17 42 C 17 27, 28 17, 41 17 C 49 17, 54 21, 56.5 27" android:strokeColor="#FBF8F3" android:strokeWidth="12"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+  </group>
+</vector>

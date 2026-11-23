@@ -28,10 +28,9 @@ Future<void> main() async {
   );
 
   final prefs = await SharedPreferences.getInstance();
-  runApp(ProviderScope(
-    overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
-    child: const ManoAManoApp(),
-  ));
+  runApp(
+    ProviderScope(overrides: [sharedPrefsProvider.overrideWithValue(prefs)], child: const ManoAManoApp()),
+  );
 }
 
 /// Pantalla explícita si falta configuración (nunca se simula un backend).
@@ -40,20 +39,20 @@ class _MissingConfigApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        theme: AppTheme.light(),
-        home: const Scaffold(
-          body: Center(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: Text(
-                'Falta configurar Supabase.\n\n'
-                'Ejecutá la app con:\n'
-                '--dart-define=SUPABASE_URL=...\n'
-                '--dart-define=SUPABASE_KEY=...',
-                textAlign: TextAlign.center,
-              ),
-            ),
+    theme: AppTheme.light(),
+    home: const Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Text(
+            'Falta configurar Supabase.\n\n'
+            'Ejecutá la app con:\n'
+            '--dart-define=SUPABASE_URL=...\n'
+            '--dart-define=SUPABASE_KEY=...',
+            textAlign: TextAlign.center,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

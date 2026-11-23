@@ -9,6 +9,8 @@ import '../../../core/widgets/common.dart';
 import '../../stories/data/story_providers.dart';
 import '../../stories/domain/story.dart';
 import '../data/contribution_repository.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/brand/illustration.dart';
 
 /// Flujo honesto de colaboración:
 /// 1) Se muestran los datos de cobro que publicó el autor.
@@ -63,7 +65,7 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.favorite, size: 40),
+          icon: const IllustrationView(Illustration.acompanar, height: 110),
           title: const Text('¡Gracias por tender una mano!'),
           content: Text(
             '@${s.authorAlias} va a confirmar tu aporte cuando lo reciba. '
@@ -96,7 +98,7 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
         data: (s) {
           if (!s.acceptsContributions) {
             return const EmptyState(
-              icon: Icons.info_outline,
+              icon: AppIcons.info,
               title: 'Esta historia no está recibiendo colaboraciones económicas',
               message: 'Igual podés acompañar, comentar y compartirla.',
             );
@@ -142,7 +144,7 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
                                     Clipboard.setData(ClipboardData(text: s.paymentInfo ?? ''));
                                     showSnack(context, 'Copiado');
                                   },
-                                  icon: const Icon(Icons.copy, size: 18),
+                                  icon: const Icon(AppIcons.copy, size: 18),
                                   label: const Text('Copiar'),
                                 ),
                                 if (s.paymentMethod == PaymentMethod.link) ...[
@@ -150,7 +152,7 @@ class _ContributeScreenState extends ConsumerState<ContributeScreen> {
                                   FilledButton.icon(
                                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                                     onPressed: () => _openLink(s.paymentInfo!),
-                                    icon: const Icon(Icons.open_in_new, size: 18),
+                                    icon: const Icon(AppIcons.openExternal, size: 18),
                                     label: const Text('Abrir link'),
                                   ),
                                 ],

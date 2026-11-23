@@ -83,20 +83,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/create', builder: (_, _) => const StoryFormScreen()),
       GoRoute(
         path: '/story/:id',
-        builder: (_, s) => StoryDetailScreen(storyId: s.pathParameters['id']!),
+        builder: (_, s) => StoryDetailScreen(
+          storyId: s.pathParameters['id']!,
+          heroTag: s.extra is String ? s.extra! as String : null,
+        ),
         routes: [
           GoRoute(
-              path: 'edit',
-              builder: (_, s) => StoryFormScreen(storyId: s.pathParameters['id']!)),
+            path: 'edit',
+            builder: (_, s) => StoryFormScreen(storyId: s.pathParameters['id']!),
+          ),
           GoRoute(
-              path: 'comments',
-              builder: (_, s) => CommentsScreen(storyId: s.pathParameters['id']!)),
+            path: 'comments',
+            builder: (_, s) => CommentsScreen(storyId: s.pathParameters['id']!),
+          ),
           GoRoute(
-              path: 'contribute',
-              builder: (_, s) => ContributeScreen(storyId: s.pathParameters['id']!)),
+            path: 'contribute',
+            builder: (_, s) => ContributeScreen(storyId: s.pathParameters['id']!),
+          ),
           GoRoute(
-              path: 'contributions',
-              builder: (_, s) => ReviewContributionsScreen(storyId: s.pathParameters['id']!)),
+            path: 'contributions',
+            builder: (_, s) => ReviewContributionsScreen(storyId: s.pathParameters['id']!),
+          ),
         ],
       ),
       GoRoute(
@@ -123,7 +130,7 @@ class _SplashGateState extends State<SplashGate> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 900), () {
+    _timer = Timer(const Duration(milliseconds: 1100), () {
       if (mounted) context.go('/');
     });
   }

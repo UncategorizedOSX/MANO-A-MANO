@@ -6,6 +6,7 @@ import '../../../core/utils/errors.dart';
 import '../../../core/widgets/common.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/profile_repository.dart';
+import '../../../core/theme/app_icons.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -30,7 +31,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ok = await confirmDialog(
       context,
       title: 'Eliminar cuenta',
-      message: 'Se eliminarán de forma permanente tu perfil, tus historias, comentarios, '
+      message:
+          'Se eliminarán de forma permanente tu perfil, tus historias, comentarios, '
           'imágenes y registros de aportes. Esta acción no se puede deshacer.',
       confirm: 'Eliminar definitivamente',
       destructive: true,
@@ -54,39 +56,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(title: const Text('Configuración')),
       body: AbsorbPointer(
         absorbing: _busy,
-        child: ListView(children: [
-          ListTile(
-            leading: const Icon(Icons.mail_outline),
-            title: const Text('Email de la cuenta'),
-            subtitle: Text('${email ?? ''}\nPrivado: nadie más lo ve'),
-            isThreeLine: true,
-          ),
-          const Divider(),
-          const ListTile(dense: true, title: Text('PRIVACIDAD')),
-          if (profile != null) ...[
-            SwitchListTile(
-              secondary: const Icon(Icons.chat_bubble_outline),
-              title: const Text('Permitir comentarios en mis historias'),
-              value: profile.allowComments,
-              onChanged: (v) => _toggle(profile, allowComments: v),
+        child: ListView(
+          children: [
+            ListTile(
+              leading: const Icon(AppIcons.email),
+              title: const Text('Email de la cuenta'),
+              subtitle: Text('${email ?? ''}\nPrivado: nadie más lo ve'),
+              isThreeLine: true,
             ),
+            const Divider(),
+            const ListTile(dense: true, title: Text('PRIVACIDAD')),
+            if (profile != null) ...[
+              SwitchListTile(
+                secondary: const Icon(AppIcons.comment),
+                title: const Text('Permitir comentarios en mis historias'),
+                value: profile.allowComments,
+                onChanged: (v) => _toggle(profile, allowComments: v),
+              ),
+            ],
+            const Divider(),
+            ListTile(
+              leading: const Icon(AppIcons.logout),
+              title: const Text('Cerrar sesión'),
+              onTap: () => ref.read(authRepositoryProvider).signOut(),
+            ),
+            ListTile(
+              leading: Icon(AppIcons.deleteForever, color: Theme.of(context).colorScheme.error),
+              title: Text('Eliminar cuenta', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              onTap: _deleteAccount,
+            ),
+            const SizedBox(height: 24),
+            const Center(child: Text('MANO A MANO · v1.0.0')),
+            const SizedBox(height: 24),
           ],
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Cerrar sesión'),
-            onTap: () => ref.read(authRepositoryProvider).signOut(),
-          ),
-          ListTile(
-            leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
-            title: Text('Eliminar cuenta',
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            onTap: _deleteAccount,
-          ),
-          const SizedBox(height: 24),
-          const Center(child: Text('MANO A MANO · v1.0.0')),
-          const SizedBox(height: 24),
-        ]),
+        ),
       ),
     );
   }

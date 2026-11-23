@@ -13,12 +13,16 @@ class StoryQuery {
 
   bool get isFiltered => category != null || search.trim().isNotEmpty || sort != StorySort.recent;
 
-  StoryQuery copyWith({StoryCategory? category, bool clearCategory = false, String? search, StorySort? sort}) =>
-      StoryQuery(
-        category: clearCategory ? null : (category ?? this.category),
-        search: search ?? this.search,
-        sort: sort ?? this.sort,
-      );
+  StoryQuery copyWith({
+    StoryCategory? category,
+    bool clearCategory = false,
+    String? search,
+    StorySort? sort,
+  }) => StoryQuery(
+    category: clearCategory ? null : (category ?? this.category),
+    search: search ?? this.search,
+    sort: sort ?? this.sort,
+  );
 
   @override
   bool operator ==(Object other) =>

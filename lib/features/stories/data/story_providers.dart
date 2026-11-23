@@ -22,9 +22,9 @@ class StoryPatches extends Notifier<Map<String, StoryPatch>> {
   }
 
   void set(Story s) => state = {
-        ...state,
-        s.id: (supported: s.supportedByMe, saved: s.savedByMe, supportsCount: s.supportsCount),
-      };
+    ...state,
+    s.id: (supported: s.supportedByMe, saved: s.savedByMe, supportsCount: s.supportsCount),
+  };
 
   void remove(String id) {
     if (!state.containsKey(id)) return;
@@ -39,8 +39,7 @@ class StoryPatches extends Notifier<Map<String, StoryPatch>> {
   }
 }
 
-final storyPatchesProvider =
-    NotifierProvider<StoryPatches, Map<String, StoryPatch>>(StoryPatches.new);
+final storyPatchesProvider = NotifierProvider<StoryPatches, Map<String, StoryPatch>>(StoryPatches.new);
 
 Story applyPatch(Story s, StoryPatch? p) => p == null
     ? s
@@ -95,10 +94,12 @@ class FeedController extends AsyncNotifier<FeedState> {
       final next = await _repo.fetchFeed(query, page: _page + 1);
       _page++;
       final seen = current.stories.map((s) => s.id).toSet();
-      state = AsyncData(FeedState(
-        stories: [...current.stories, ...next.where((s) => !seen.contains(s.id))],
-        hasMore: next.length == StoryRepository.pageSize,
-      ));
+      state = AsyncData(
+        FeedState(
+          stories: [...current.stories, ...next.where((s) => !seen.contains(s.id))],
+          hasMore: next.length == StoryRepository.pageSize,
+        ),
+      );
     } catch (e) {
       // No se oculta el error: la lista lo muestra al final con opción de reintentar.
       state = AsyncData(current.copyWith(loadingMore: false, loadMoreError: e));
@@ -106,8 +107,9 @@ class FeedController extends AsyncNotifier<FeedState> {
   }
 }
 
-final feedProvider = AsyncNotifierProvider.autoDispose
-    .family<FeedController, FeedState, StoryQuery>(FeedController.new);
+final feedProvider = AsyncNotifierProvider.autoDispose.family<FeedController, FeedState, StoryQuery>(
+  FeedController.new,
+);
 
 /// Invalida todas las listas (tras publicar, editar o borrar).
 /// Uso: `invalidateStoryLists(ref.invalidate)` desde un widget o un provider.
@@ -125,8 +127,7 @@ final storyDetailProvider = FutureProvider.autoDispose.family<Story, String>((re
   return s;
 });
 
-final storyUpdatesProvider =
-    FutureProvider.autoDispose.family<List<StoryUpdate>, String>((ref, id) {
+final storyUpdatesProvider = FutureProvider.autoDispose.family<List<StoryUpdate>, String>((ref, id) {
   return ref.watch(storyRepositoryProvider).fetchUpdates(id);
 });
 
@@ -140,8 +141,7 @@ final supportedStoriesProvider = FutureProvider.autoDispose<List<Story>>((ref) {
   return ref.watch(storyRepositoryProvider).fetchSupported();
 });
 
-final authorStoriesProvider =
-    FutureProvider.autoDispose.family<List<Story>, String>((ref, authorId) {
+final authorStoriesProvider = FutureProvider.autoDispose.family<List<Story>, String>((ref, authorId) {
   return ref.watch(storyRepositoryProvider).fetchByAuthor(authorId);
 });
 

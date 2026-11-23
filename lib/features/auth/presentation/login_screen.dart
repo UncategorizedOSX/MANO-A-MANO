@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/brand/brand_mark.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/errors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/common.dart';
 import '../data/auth_repository.dart';
+import '../../../core/theme/app_icons.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -54,26 +57,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.handshake_outlined, size: 72, color: theme.colorScheme.primary),
-                  const SizedBox(height: 12),
-                  Text('MANO A MANO',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 2)),
+                  const Center(child: BrandMark(size: 76)),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Qué bueno verte',
+                    textAlign: TextAlign.center,
+                    style: AppTheme.display(context, size: 30),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Una historia puede cambiar una vida.\nUna mano puede hacer la diferencia.',
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
                   ),
                   const SizedBox(height: 40),
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                        labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                    decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(AppIcons.email)),
                     validator: Validators.email,
                   ),
                   const SizedBox(height: 16),
@@ -83,10 +88,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     autofillHints: const [AutofillHints.password],
                     decoration: InputDecoration(
                       labelText: 'Contraseña',
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                       suffixIcon: IconButton(
                         tooltip: _obscure ? 'Mostrar' : 'Ocultar',
-                        icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                        icon: Icon(_obscure ? AppIcons.visibility : AppIcons.visibilityOff),
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
@@ -105,7 +110,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     onPressed: _loading ? null : _submit,
                     child: _loading
                         ? const SizedBox(
-                            height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          )
                         : const Text('Ingresar'),
                   ),
                   const SizedBox(height: 12),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mano_a_mano/core/brand/brand_mark.dart';
 import 'package:mano_a_mano/core/supabase_providers.dart';
 import 'package:mano_a_mano/core/theme/app_theme.dart';
 import 'package:mano_a_mano/features/onboarding/data/onboarding_repository.dart';
@@ -35,6 +36,7 @@ void main() {
     expect(find.text('Urgente'), findsOneWidget);
     expect(find.textContaining('@ana'), findsOneWidget);
     expect(find.textContaining('Rosario'), findsOneWidget);
+    await tester.pumpAndSettle(); // la barra de progreso se anima hasta el valor real
     expect(find.text('25%'), findsOneWidget);
     expect(find.text('3 personas colaboraron'), findsOneWidget);
     expect(find.text('Quiero ayudar'), findsOneWidget);
@@ -101,5 +103,27 @@ void main() {
 
     await container.read(welcomeSeenProvider.notifier).markSeen();
     expect(prefs.getBool('welcome_seen_v1'), isTrue);
+  });
+
+  testWidgets('El logo se dibuja y expone su nombre para accesibilidad', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const Scaffold(body: BrandWordmark())));
+    expect(find.byType(BrandMark), findsOneWidget);
+    expect(find.bySemanticsLabel('MANO A MANO'), findsWidgets);
+  });
+
+  testWidgets('Con "quitar animaciones" la barra llega al valor sin animar', (tester) async {
+    final story = Story.fromMap({...storyRow(), 'image_url': null});
+    await tester.pumpWidget(ProviderScope(
+      overrides: [currentUserIdProvider.overrideWithValue('yo')],
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(body: SingleChildScrollView(child: StoryCard(story: story))),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(find.text('25%'), findsOneWidget);
   });
 }

@@ -3,18 +3,20 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_icons.dart';
+
 /// Las 10 categorías. El `name` coincide con `story_categories.slug`.
 enum StoryCategory {
-  salud('Salud', Icons.favorite_outline),
-  alimentacion('Alimentación', Icons.restaurant_outlined),
-  vivienda('Vivienda', Icons.home_outlined),
-  emergencias('Emergencias', Icons.warning_amber_outlined),
-  familia('Familia', Icons.family_restroom_outlined),
-  trabajo('Trabajo', Icons.work_outline),
-  educacion('Educación', Icons.school_outlined),
-  infancia('Infancia', Icons.child_care_outlined),
-  adultos_mayores('Adultos mayores', Icons.elderly_outlined),
-  otros('Otros', Icons.more_horiz);
+  salud('Salud', AppIcons.catSalud),
+  alimentacion('Alimentación', AppIcons.catAlimentacion),
+  vivienda('Vivienda', AppIcons.catVivienda),
+  emergencias('Emergencias', AppIcons.catEmergencias),
+  familia('Familia', AppIcons.catFamilia),
+  trabajo('Trabajo', AppIcons.catTrabajo),
+  educacion('Educación', AppIcons.catEducacion),
+  infancia('Infancia', AppIcons.catInfancia),
+  adultos_mayores('Adultos mayores', AppIcons.catAdultosMayores),
+  otros('Otros', AppIcons.catOtros);
 
   const StoryCategory(this.label, this.icon);
   final String label;
@@ -34,30 +36,28 @@ enum Urgency {
   final int level;
   final String label;
 
-  static Urgency fromLevel(int? l) =>
-      Urgency.values.firstWhere((u) => u.level == l, orElse: () => canWait);
+  static Urgency fromLevel(int? l) => Urgency.values.firstWhere((u) => u.level == l, orElse: () => canWait);
 }
 
 /// Formas en que la persona necesita recibir ayuda.
 enum HelpType {
-  dinero('Dinero', Icons.payments_outlined),
-  alimentos('Alimentos', Icons.shopping_basket_outlined),
-  ropa('Ropa', Icons.checkroom_outlined),
-  medicamentos('Medicamentos', Icons.medication_outlined),
-  trabajo('Trabajo', Icons.handyman_outlined),
-  vivienda('Lugar donde quedarse', Icons.bed_outlined),
-  acompanamiento('Acompañamiento', Icons.diversity_1_outlined),
-  difusion('Difusión', Icons.campaign_outlined),
-  otra('Otra', Icons.more_horiz);
+  dinero('Dinero', AppIcons.helpMoney),
+  alimentos('Alimentos', AppIcons.helpFood),
+  ropa('Ropa', AppIcons.helpClothes),
+  medicamentos('Medicamentos', AppIcons.helpMedicine),
+  trabajo('Trabajo', AppIcons.helpWork),
+  vivienda('Lugar donde quedarse', AppIcons.helpHousing),
+  acompanamiento('Acompañamiento', AppIcons.helpCompany),
+  difusion('Difusión', AppIcons.helpSpread),
+  otra('Otra', AppIcons.catOtros);
 
   const HelpType(this.label, this.icon);
   final String label;
   final IconData icon;
 
   static List<HelpType> fromList(Object? v) => [
-        for (final e in (v as List?) ?? const [])
-          ...HelpType.values.where((h) => h.name == e),
-      ];
+    for (final e in (v as List?) ?? const []) ...HelpType.values.where((h) => h.name == e),
+  ];
 }
 
 enum StoryStatus {
@@ -83,17 +83,16 @@ enum PaymentMethod {
 
   String get dbName => this == bankAlias ? 'bank_alias' : name;
 
-  static PaymentMethod fromDb(String v) =>
-      v == 'bank_alias' ? bankAlias : (v == 'link' ? link : none);
+  static PaymentMethod fromDb(String v) => v == 'bank_alias' ? bankAlias : (v == 'link' ? link : none);
 }
 
 /// Ordenamientos del prompt. Ninguno oculta historias: sólo cambian el orden
 /// (salvo "necesitan colaboración", que es un filtro explícito del usuario).
 enum StorySort {
-  recent('Más recientes', Icons.schedule),
-  mostAccompanied('Más acompañadas', Icons.volunteer_activism_outlined),
-  urgency('Mayor urgencia declarada', Icons.priority_high),
-  needsFunding('Todavía necesitan colaboración', Icons.savings_outlined);
+  recent('Más recientes', AppIcons.schedule),
+  mostAccompanied('Más acompañadas', AppIcons.accompany),
+  urgency('Mayor urgencia declarada', AppIcons.urgent),
+  needsFunding('Todavía necesitan colaboración', AppIcons.savings);
 
   const StorySort(this.label, this.icon);
   final String label;
@@ -101,10 +100,10 @@ enum StorySort {
 }
 
 enum UpdateKind {
-  novedad('Novedad', Icons.campaign_outlined),
-  ayuda_recibida('Recibí ayuda', Icons.volunteer_activism),
-  resuelta('Necesidad resuelta', Icons.celebration_outlined),
-  agradecimiento('Agradecimiento', Icons.favorite);
+  novedad('Novedad', AppIcons.update),
+  ayuda_recibida('Recibí ayuda', AppIcons.helpReceived),
+  resuelta('Necesidad resuelta', AppIcons.resolved),
+  agradecimiento('Agradecimiento', AppIcons.thanks);
 
   const UpdateKind(this.label, this.icon);
   final String label;
@@ -128,6 +127,10 @@ class Story {
     required this.category,
     this.imageUrl,
     this.imagePath,
+    this.imageThumbUrl,
+    this.imageThumbPath,
+    this.imageBlurHash,
+    this.imageAspect,
     this.location,
     this.goalAmount,
     required this.currency,
@@ -159,6 +162,10 @@ class Story {
   final StoryCategory category;
   final String? imageUrl;
   final String? imagePath;
+  final String? imageThumbUrl;
+  final String? imageThumbPath;
+  final String? imageBlurHash;
+  final double? imageAspect;
   final String? location;
   final double? goalAmount;
   final String currency;
@@ -180,6 +187,11 @@ class Story {
   final bool supportedByMe;
   final bool savedByMe;
 
+  bool get hasImage => imageUrl != null;
+
+  /// Rutas de Storage de esta historia (para borrarlas al reemplazar o eliminar).
+  List<String> get storagePaths => [?imagePath, ?imageThumbPath];
+
   bool get hasGoal => goalAmount != null && goalAmount! > 0;
   bool get wantsMoney => paymentMethod != PaymentMethod.none;
   bool get acceptsContributions => status == StoryStatus.active && wantsMoney;
@@ -189,88 +201,91 @@ class Story {
   double get progress => hasGoal ? raisedAmount / goalAmount! : 0;
 
   factory Story.fromMap(Map<String, dynamic> m) => Story(
-        id: m['id'] as String,
-        authorId: m['author_id'] as String,
-        authorAlias: (m['author_alias'] as String?) ?? 'Usuario',
-        authorAvatarUrl: m['author_avatar_url'] as String?,
-        title: m['title'] as String,
-        body: m['body'] as String,
-        category: StoryCategory.fromName(m['category'] as String),
-        imageUrl: m['image_url'] as String?,
-        imagePath: m['image_path'] as String?,
-        location: m['location_text'] as String?,
-        goalAmount: m['goal_amount'] == null ? null : _toDouble(m['goal_amount']),
-        currency: (m['currency'] as String?) ?? 'ARS',
-        paymentMethod: PaymentMethod.fromDb((m['payment_method'] as String?) ?? 'none'),
-        paymentInfo: m['payment_info'] as String?,
-        raisedAmount: _toDouble(m['raised_amount']),
-        contributorsCount: (m['contributors_count'] as int?) ?? 0,
-        supportsCount: (m['supports_count'] as int?) ?? 0,
-        commentsCount: (m['comments_count'] as int?) ?? 0,
-        status: StoryStatus.fromName((m['status'] as String?) ?? 'active'),
-        urgency: Urgency.fromLevel(m['urgency_level'] as int?),
-        urgencyReason: m['urgency_reason'] as String?,
-        helpTypes: HelpType.fromList(m['help_types']),
-        helpDescription: m['help_description'] as String?,
-        createdAt: DateTime.parse(m['created_at'] as String),
-        updatedAt: _date(m['updated_at']) ?? DateTime.parse(m['created_at'] as String),
-        completedAt: _date(m['completed_at']),
-        fundingUpdatedAt: _date(m['funding_updated_at']),
-        supportedByMe: (m['supported_by_me'] as bool?) ?? false,
-        savedByMe: (m['saved_by_me'] as bool?) ?? false,
-      );
+    id: m['id'] as String,
+    authorId: m['author_id'] as String,
+    authorAlias: (m['author_alias'] as String?) ?? 'Usuario',
+    authorAvatarUrl: m['author_avatar_url'] as String?,
+    title: m['title'] as String,
+    body: m['body'] as String,
+    category: StoryCategory.fromName(m['category'] as String),
+    imageUrl: m['image_url'] as String?,
+    imagePath: m['image_path'] as String?,
+    imageThumbUrl: m['image_thumb_url'] as String?,
+    imageThumbPath: m['image_thumb_path'] as String?,
+    imageBlurHash: m['image_blurhash'] as String?,
+    imageAspect: m['image_aspect'] == null ? null : _toDouble(m['image_aspect']),
+    location: m['location_text'] as String?,
+    goalAmount: m['goal_amount'] == null ? null : _toDouble(m['goal_amount']),
+    currency: (m['currency'] as String?) ?? 'ARS',
+    paymentMethod: PaymentMethod.fromDb((m['payment_method'] as String?) ?? 'none'),
+    paymentInfo: m['payment_info'] as String?,
+    raisedAmount: _toDouble(m['raised_amount']),
+    contributorsCount: (m['contributors_count'] as int?) ?? 0,
+    supportsCount: (m['supports_count'] as int?) ?? 0,
+    commentsCount: (m['comments_count'] as int?) ?? 0,
+    status: StoryStatus.fromName((m['status'] as String?) ?? 'active'),
+    urgency: Urgency.fromLevel(m['urgency_level'] as int?),
+    urgencyReason: m['urgency_reason'] as String?,
+    helpTypes: HelpType.fromList(m['help_types']),
+    helpDescription: m['help_description'] as String?,
+    createdAt: DateTime.parse(m['created_at'] as String),
+    updatedAt: _date(m['updated_at']) ?? DateTime.parse(m['created_at'] as String),
+    completedAt: _date(m['completed_at']),
+    fundingUpdatedAt: _date(m['funding_updated_at']),
+    supportedByMe: (m['supported_by_me'] as bool?) ?? false,
+    savedByMe: (m['saved_by_me'] as bool?) ?? false,
+  );
 
   Story copyWith({bool? supportedByMe, bool? savedByMe, int? supportsCount}) => Story(
-        id: id,
-        authorId: authorId,
-        authorAlias: authorAlias,
-        authorAvatarUrl: authorAvatarUrl,
-        title: title,
-        body: body,
-        category: category,
-        imageUrl: imageUrl,
-        imagePath: imagePath,
-        location: location,
-        goalAmount: goalAmount,
-        currency: currency,
-        paymentMethod: paymentMethod,
-        paymentInfo: paymentInfo,
-        raisedAmount: raisedAmount,
-        contributorsCount: contributorsCount,
-        supportsCount: supportsCount ?? this.supportsCount,
-        commentsCount: commentsCount,
-        status: status,
-        urgency: urgency,
-        urgencyReason: urgencyReason,
-        helpTypes: helpTypes,
-        helpDescription: helpDescription,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-        completedAt: completedAt,
-        fundingUpdatedAt: fundingUpdatedAt,
-        supportedByMe: supportedByMe ?? this.supportedByMe,
-        savedByMe: savedByMe ?? this.savedByMe,
-      );
+    id: id,
+    authorId: authorId,
+    authorAlias: authorAlias,
+    authorAvatarUrl: authorAvatarUrl,
+    title: title,
+    body: body,
+    category: category,
+    imageUrl: imageUrl,
+    imagePath: imagePath,
+    imageThumbUrl: imageThumbUrl,
+    imageThumbPath: imageThumbPath,
+    imageBlurHash: imageBlurHash,
+    imageAspect: imageAspect,
+    location: location,
+    goalAmount: goalAmount,
+    currency: currency,
+    paymentMethod: paymentMethod,
+    paymentInfo: paymentInfo,
+    raisedAmount: raisedAmount,
+    contributorsCount: contributorsCount,
+    supportsCount: supportsCount ?? this.supportsCount,
+    commentsCount: commentsCount,
+    status: status,
+    urgency: urgency,
+    urgencyReason: urgencyReason,
+    helpTypes: helpTypes,
+    helpDescription: helpDescription,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    completedAt: completedAt,
+    fundingUpdatedAt: fundingUpdatedAt,
+    supportedByMe: supportedByMe ?? this.supportedByMe,
+    savedByMe: savedByMe ?? this.savedByMe,
+  );
 }
 
 class StoryUpdate {
-  const StoryUpdate({
-    required this.id,
-    required this.body,
-    required this.kind,
-    required this.createdAt,
-  });
+  const StoryUpdate({required this.id, required this.body, required this.kind, required this.createdAt});
   final String id;
   final String body;
   final UpdateKind kind;
   final DateTime createdAt;
 
   factory StoryUpdate.fromMap(Map<String, dynamic> m) => StoryUpdate(
-        id: m['id'] as String,
-        body: m['body'] as String,
-        kind: UpdateKind.fromName(m['kind'] as String?),
-        createdAt: DateTime.parse(m['created_at'] as String),
-      );
+    id: m['id'] as String,
+    body: m['body'] as String,
+    kind: UpdateKind.fromName(m['kind'] as String?),
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
 }
 
 /// Datos del formulario "Contá tu historia" (crear y editar).
@@ -313,7 +328,10 @@ class StoryDraft {
       'title': title.trim(),
       'body': body.trim(),
       'category': category.name,
-      'help_types': [for (final h in HelpType.values) if (types.contains(h)) h.name],
+      'help_types': [
+        for (final h in HelpType.values)
+          if (types.contains(h)) h.name,
+      ],
       'urgency_level': urgency.level,
       'urgency_reason': _clean(urgencyReason),
       'help_description': _clean(helpDescription),

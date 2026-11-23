@@ -74,6 +74,17 @@ select pg_temp.expect_error($q$update profiles set account_status='suspended' wh
 -- Cambio de alias: primero sí, segundo no
 update profiles set alias='ana_maria' where id=auth.uid();
 select pg_temp.expect_error($q$update profiles set alias='ana_otra' where id=auth.uid()$q$, '30 días');
+-- Imágenes: blurhash válido, proporción razonable, rutas dentro de su carpeta
+update stories set image_path='00000000-0000-0000-0000-00000000000a/1.jpg',
+  image_thumb_path='00000000-0000-0000-0000-00000000000a/1_t.jpg',
+  image_blurhash='LEHV6nWB2yk8pyo0adR*.7kCMdnj', image_aspect=1.333
+ where id='11111111-1111-1111-1111-111111111111';
+select pg_temp.expect_error($q$update stories set image_aspect=9 where true$q$, 'image_aspect');
+select pg_temp.expect_error($q$update stories set image_blurhash='<script>' where true$q$, 'image_blurhash');
+select pg_temp.expect_error($q$update stories set image_thumb_path='00000000-0000-0000-0000-00000000000b/x.jpg' where true$q$, 'image_paths_owned');
+do $$ begin
+  if (select image_blurhash from stories_feed) is null then raise exception 'vista sin blurhash'; end if;
+end $$;
 \echo 'OK reglas del autor'
 
 -- ===== Como BETO =====

@@ -6,6 +6,7 @@ import '../../../core/utils/errors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/common.dart';
 import '../data/auth_repository.dart';
+import '../../../core/brand/illustration.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -47,28 +48,29 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         padding: const EdgeInsets.all(24),
         child: _sent
             ? const EmptyState(
-                icon: Icons.mark_email_read_outlined,
+                illustration: Illustration.historia,
                 title: 'Revisá tu email',
-                message: 'Si existe una cuenta con ese email, te enviamos un enlace '
+                message:
+                    'Si existe una cuenta con ese email, te enviamos un enlace '
                     'para crear una nueva contraseña. Abrilo desde este teléfono.',
               )
             : Form(
                 key: _form,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Ingresá el email de tu cuenta y te enviaremos un enlace.'),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                    validator: Validators.email,
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _loading ? null : _submit,
-                    child: const Text('Enviar enlace'),
-                  ),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('Ingresá el email de tu cuenta y te enviaremos un enlace.'),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(labelText: 'Email'),
+                      validator: Validators.email,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(onPressed: _loading ? null : _submit, child: const Text('Enviar enlace')),
+                  ],
+                ),
               ),
       ),
     );
@@ -117,23 +119,26 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       appBar: AppBar(title: const Text('Nueva contraseña')),
       body: Form(
         key: _form,
-        child: ListView(padding: const EdgeInsets.all(24), children: [
-          TextFormField(
-            controller: _password,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Nueva contraseña'),
-            validator: Validators.password,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _password2,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Repetir contraseña'),
-            validator: (v) => v != _password.text ? 'Las contraseñas no coinciden' : null,
-          ),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: _loading ? null : _submit, child: const Text('Guardar')),
-        ]),
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            TextFormField(
+              controller: _password,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Nueva contraseña'),
+              validator: Validators.password,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _password2,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Repetir contraseña'),
+              validator: (v) => v != _password.text ? 'Las contraseñas no coinciden' : null,
+            ),
+            const SizedBox(height: 20),
+            FilledButton(onPressed: _loading ? null : _submit, child: const Text('Guardar')),
+          ],
+        ),
       ),
     );
   }

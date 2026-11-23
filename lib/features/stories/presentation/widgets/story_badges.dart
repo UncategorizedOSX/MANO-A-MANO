@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/story.dart';
+import '../../../../core/theme/app_icons.dart';
 
 class CategoryBadge extends StatelessWidget {
   const CategoryBadge({super.key, required this.category});
@@ -29,7 +30,7 @@ class UrgencyBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final urgent = urgency == Urgency.urgent;
     return _Pill(
-      icon: urgent ? Icons.priority_high : Icons.schedule,
+      icon: urgent ? AppIcons.urgent : AppIcons.schedule,
       label: showDeclared ? 'Urgencia declarada: ${urgency.label}' : urgency.label,
       bg: urgent ? scheme.tertiaryContainer : scheme.surfaceContainerHighest,
       fg: urgent ? scheme.onTertiaryContainer : scheme.onSurfaceVariant,
@@ -46,10 +47,10 @@ class StatusBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return _Pill(
       icon: switch (status) {
-        StoryStatus.completed => Icons.celebration_outlined,
-        StoryStatus.closed => Icons.lock_outline,
-        StoryStatus.hidden => Icons.visibility_off_outlined,
-        StoryStatus.active => Icons.circle_outlined,
+        StoryStatus.completed => AppIcons.resolved,
+        StoryStatus.closed => AppIcons.lock,
+        StoryStatus.hidden => AppIcons.hidden,
+        StoryStatus.active => AppIcons.active,
       },
       label: status.label,
       bg: status == StoryStatus.completed ? scheme.primary : scheme.surfaceContainerHighest,
@@ -67,16 +68,21 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 14, color: fg),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: fg),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }

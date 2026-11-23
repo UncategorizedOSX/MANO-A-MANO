@@ -4,6 +4,7 @@
 //   flutter test tool/screenshots/screenshots_test.dart --update-goldens
 //
 // Las imágenes quedan en tool/screenshots/goldens/.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -13,7 +14,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mano_a_mano/core/supabase_providers.dart';
 import 'package:mano_a_mano/core/theme/app_theme.dart';
+import 'package:mano_a_mano/features/auth/presentation/login_screen.dart';
 import 'package:mano_a_mano/features/home/presentation/home_shell.dart';
+import 'package:mano_a_mano/features/onboarding/presentation/splash_screen.dart';
+import 'package:mano_a_mano/features/stories/presentation/widgets/story_card.dart';
 import 'package:mano_a_mano/features/onboarding/data/onboarding_repository.dart';
 import 'package:mano_a_mano/features/onboarding/presentation/welcome_screen.dart';
 import 'package:mano_a_mano/features/stories/data/story_query.dart';
@@ -77,6 +81,12 @@ final _stories = [
       help: ['dinero', 'ropa', 'alimentos'], location: 'Quilmes', hoursAgo: 30),
 ];
 
+/// Repositorio que nunca responde: muestra los estados de carga.
+class _LoadingRepo extends _DemoRepo {
+  @override
+  Future<List<Story>> fetchFeed(StoryQuery query, {required int page}) => Completer<List<Story>>().future;
+}
+
 class _DemoRepo extends StoryRepository {
   _DemoRepo()
       : super(SupabaseClient('http://localhost', 'demo',
@@ -110,11 +120,21 @@ Future<void> _loadFonts() async {
   await load('NunitoSans', [
     for (final w in ['Regular', 'SemiBold', 'Bold', 'ExtraBold']) 'assets/fonts/NunitoSans-$w.ttf',
   ]);
+  await load('Fraunces', ['assets/fonts/Fraunces-SemiBold.ttf', 'assets/fonts/Fraunces-Bold.ttf']);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
   await load('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+  final pubCache = Platform.environment['PUB_CACHE'] ?? '${Platform.environment['HOME']}/.pub-cache';
+  final lucide = Directory('$pubCache/hosted/pub.dev')
+      .listSync()
+      .whereType<Directory>()
+      .lastWhere((d) => d.path.contains('lucide_icons_flutter-'))
+      .path;
+  await load('packages/lucide_icons_flutter/Lucide', ['$lucide/assets/lucide.ttf']);
+  await load('packages/lucide_icons_flutter/Lucide600', ['$lucide/assets/build_font/LucideVariable-w600.ttf']);
 }
 
-Future<void> _shot(WidgetTester tester, String name, Widget screen) async {
+Future<void> _shot(WidgetTester tester, String name, Widget screen,
+    {bool settle = true, StoryRepository? repo}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -124,7 +144,7 @@ Future<void> _shot(WidgetTester tester, String name, Widget screen) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       currentUserIdProvider.overrideWithValue('yo'),
-      storyRepositoryProvider.overrideWithValue(_DemoRepo()),
+      storyRepositoryProvider.overrideWithValue(repo ?? _DemoRepo()),
       sharedPrefsProvider.overrideWithValue(prefs),
     ],
     child: MaterialApp(
@@ -134,18 +154,58 @@ Future<void> _shot(WidgetTester tester, String name, Widget screen) async {
       home: screen,
     ),
   ));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 900));
+    // Deja terminar decodificaciones asíncronas reales (p. ej. el blurhash).
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  // Vacía temporizadores pendientes (reintentos de descarga, animaciones infinitas).
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(minutes: 1));
 }
 
 void main() {
   setUpAll(() async {
+    // La caché de imágenes pide un directorio temporal al sistema (no existe en tests).
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => Directory.systemTemp.createTempSync('mam_shots').path,
+    );
     await initializeDateFormatting('es');
     await initializeDateFormatting('es_AR');
     timeago.setLocaleMessages('es', timeago.EsMessages());
     await _loadFonts();
   });
 
+  testWidgets('00 splash', (t) => _shot(t, '00_splash', const SplashScreen()));
+  testWidgets('06 login', (t) => _shot(t, '06_login', const LoginScreen()));
+  testWidgets('07 cargando', (t) => _shot(t, '07_cargando', const HomeShell(), settle: false, repo: _LoadingRepo()));
+  // Estado de carga de una foto: se ve el blurhash con la proporción real.
+  // (La URL no existe a propósito: en las capturas no se usan fotos de ejemplo.)
+  testWidgets('08 foto cargando', (t) => _shot(
+        t,
+        '08_foto_cargando',
+        Scaffold(
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: StoryCard(
+                story: Story.fromMap({
+                  ..._stories[2],
+                  'image_url': 'https://storage.invalid/autor/foto.jpg',
+                  'image_thumb_url': 'https://storage.invalid/autor/foto_t.jpg',
+                  'image_blurhash': 'LKO2:N%2Tw=w]~RBVZRi};RPxuwH',
+                  'image_aspect': 1.333,
+                }),
+              ),
+            ),
+          ),
+        ),
+        settle: false,
+      ));
   testWidgets('01 bienvenida', (t) => _shot(t, '01_bienvenida', const WelcomeScreen()));
   testWidgets('02 inicio', (t) => _shot(t, '02_inicio', const HomeShell()));
   testWidgets('03 explorar', (t) => _shot(t, '03_explorar', const ExploreScreen()));

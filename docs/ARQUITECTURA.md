@@ -168,3 +168,10 @@ dispositivo Android (falta SDK en este entorno).
 Decisión sobre colaboraciones en esta etapa: se mantiene el flujo existente de **aporte registrado
 por quien colabora y confirmado por quien lo recibe**, claramente señalizado en la app como
 "sin pagos integrados". Es la alternativa de prueba honesta que pide el prompt hasta la Fase 3.
+
+### Identidad visual — completada (24/11/2026)
+Ver `docs/IDENTIDAD_VISUAL.md`. Logo original (vector), ícono adaptativo y splash de Android,
+Fraunces + Nunito Sans, íconos Lucide vía `AppIcons`, 7 ilustraciones propias, fotos procesadas
+en el teléfono (sin EXIF, miniatura y blurhash; migración `20261124090000_imagenes_optimizadas.sql`),
+esqueletos de carga, transiciones y animaciones que respetan "quitar animaciones".
+Hallazgo: `phosphor_flutter` 2.1 no compila con Flutter 3.50 (`IconData` es `final`); se usó Lucide.

@@ -4,8 +4,7 @@ import 'package:intl/intl.dart';
 /// (el patrón es_AR de intl ubica el símbolo al final, por eso se arma a mano).
 String formatMoney(num amount, String currency) {
   final decimals = amount % 1 == 0 ? 0 : 2;
-  final number = NumberFormat.decimalPatternDigits(locale: 'es_AR', decimalDigits: decimals)
-      .format(amount);
+  final number = NumberFormat.decimalPatternDigits(locale: 'es_AR', decimalDigits: decimals).format(amount);
   final symbol = currency == 'ARS' ? r'$' : currency;
   return '$symbol $number';
 }

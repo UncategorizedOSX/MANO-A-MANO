@@ -5,8 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/env.dart';
 import '../../../core/supabase_providers.dart';
 
-final authRepositoryProvider =
-    Provider((ref) => AuthRepository(ref.watch(supabaseProvider)));
+final authRepositoryProvider = Provider((ref) => AuthRepository(ref.watch(supabaseProvider)));
 
 class AuthRepository {
   AuthRepository(this._db);
@@ -29,10 +28,7 @@ class AuthRepository {
       email: email.trim(),
       password: password,
       emailRedirectTo: Env.authRedirectUrl,
-      data: {
-        'alias': alias.trim(),
-        'birth_date': DateFormat('yyyy-MM-dd').format(birthDate),
-      },
+      data: {'alias': alias.trim(), 'birth_date': DateFormat('yyyy-MM-dd').format(birthDate)},
     );
     return res.session != null;
   }

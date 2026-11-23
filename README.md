@@ -8,6 +8,7 @@ dicen qué necesitan y reciben ayuda voluntaria: apoyo emocional, difusión y co
 **Stack:** Flutter 3.50 (Dart 3.14) · Supabase (Auth, PostgreSQL, Storage, RLS) · Riverpod 3 · go_router.
 
 Arquitectura, esquema de datos, riesgos y estado de cada fase: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+Identidad visual (logo, paleta, tipografía, íconos, ilustraciones, fotos y movimiento): [`docs/IDENTIDAD_VISUAL.md`](docs/IDENTIDAD_VISUAL.md).
 
 ## Qué incluye esta versión
 
@@ -130,7 +131,6 @@ envío a Play si preferís otro; después no se puede cambiar).
 
 ## Pendiente antes de publicar en Google Play
 
-- Ícono y splash propios (hoy usa el ícono por defecto de Flutter).
 - Términos de uso y política de privacidad publicados en una URL (Play la exige), y enlazarlos desde el registro.
 - Panel de moderación para revisar `reports` y ocultar contenido (`status = 'hidden'` / `account_status = 'suspended'` con la service role).
 - Formulario de "Seguridad de los datos" de Play Console (email, fotos, contenido generado por usuarios).

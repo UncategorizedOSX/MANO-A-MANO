@@ -1,11 +1,11 @@
-import 'dart:typed_data';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/brand/illustration.dart';
+import '../../../core/media/image_processing.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/utils/errors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/common.dart';
@@ -13,6 +13,8 @@ import '../data/story_providers.dart';
 import '../data/story_repository.dart';
 import '../domain/story.dart';
 import 'community_rules.dart';
+import 'widgets/story_image.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// "CONTÁ TU HISTORIA": crear (storyId == null) o editar.
 class StoryFormScreen extends ConsumerStatefulWidget {
@@ -36,8 +38,8 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
   Urgency _urgency = Urgency.canWait;
   final Set<HelpType> _helpTypes = {};
   PaymentMethod _payment = PaymentMethod.none;
-  Uint8List? _image;
-  String? _imageExt;
+  ProcessedImage? _image;
+  bool _processingImage = false;
   bool _removeImage = false;
   bool _acceptRules = false;
   bool _saving = false;
@@ -72,18 +74,26 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
   }
 
   Future<void> _pickImage() async {
-    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 82);
+    // Se pide a 2400 px para conservar calidad; luego se optimiza en el teléfono.
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2400, imageQuality: 92);
     if (file == null) return;
-    final bytes = await file.readAsBytes();
-    if (bytes.lengthInBytes > 5 * 1024 * 1024) {
-      if (mounted) showSnack(context, 'La imagen supera 5 MB. Probá con otra.');
-      return;
+    setState(() => _processingImage = true);
+    try {
+      final bytes = await file.readAsBytes();
+      if (bytes.lengthInBytes > 15 * 1024 * 1024) {
+        throw const ImageProcessingException('La imagen es demasiado pesada. Probá con otra.');
+      }
+      final processed = await processStoryImage(bytes);
+      if (!mounted) return;
+      setState(() {
+        _image = processed;
+        _removeImage = false;
+      });
+    } catch (e) {
+      if (mounted) showSnack(context, e is ImageProcessingException ? e.message : friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _processingImage = false);
     }
-    setState(() {
-      _image = bytes;
-      _imageExt = file.name.split('.').last;
-      _removeImage = false;
-    });
   }
 
   static double? _parseAmount(String v) => double.tryParse(v.trim().replaceAll('.', '').replaceAll(',', '.'));
@@ -118,17 +128,11 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
       final repo = ref.read(storyRepositoryProvider);
       String id;
       if (_isEdit) {
-        await repo.update(
-          _original!,
-          draft,
-          newImage: _image,
-          imageExt: _imageExt,
-          removeImage: _removeImage,
-        );
+        await repo.update(_original!, draft, newImage: _image, removeImage: _removeImage);
         id = _original!.id;
         ref.invalidate(storyDetailProvider(id));
       } else {
-        id = await repo.create(draft, image: _image, imageExt: _imageExt);
+        id = await repo.create(draft, image: _image);
       }
       invalidateStoryLists(ref.invalidate);
       if (!mounted) return;
@@ -184,7 +188,7 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final existingImage = !_removeImage ? _original?.imageUrl : null;
+    final existingImage = !_removeImage && (_original?.hasImage ?? false);
     final helpMissing = _triedSubmit && _helpTypes.isEmpty && _payment == PaymentMethod.none;
 
     return Scaffold(
@@ -197,28 +201,28 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!_isEdit)
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.favorite_outline, color: scheme.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'No necesitás encontrar las palabras perfectas. Contanos qué estás viviendo '
-                          'y qué tipo de ayuda necesitás. Alguien puede estar dispuesto a darte una mano.',
-                          style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
+                FadeSlideIn(
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: scheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Row(
+                      children: [
+                        const IllustrationView(Illustration.escribir, height: 84),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'No necesitás encontrar las palabras perfectas. Contanos qué estás viviendo '
+                            'y qué tipo de ayuda necesitás. Alguien puede estar dispuesto a darte una mano.',
+                            style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-
               _section('Tu historia'),
               TextFormField(
                 controller: _title,
@@ -272,32 +276,62 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
 
               _section('Foto', subtitle: 'Opcional. Una imagen ayuda a que tu historia se vea.'),
               GestureDetector(
-                onTap: _pickImage,
+                onTap: _processingImage ? null : _pickImage,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    height: 190,
-                    color: scheme.surfaceContainerHighest,
-                    child: _image != null
-                        ? Image.memory(_image!, fit: BoxFit.cover, width: double.infinity)
-                        : existingImage != null
-                        ? CachedNetworkImage(
-                            imageUrl: existingImage,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
+                  borderRadius: BorderRadius.circular(20),
+                  child: AnimatedSwitcher(
+                    duration: Motion.of(context, Motion.medium),
+                    child: _processingImage
+                        ? Container(
+                            key: const ValueKey('processing'),
+                            height: 200,
+                            color: scheme.surfaceContainer,
+                            alignment: Alignment.center,
+                            child: const Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                CircularProgressIndicator(),
+                                SizedBox(height: 12),
+                                Text('Preparando tu foto…'),
+                              ],
+                            ),
                           )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add_photo_alternate_outlined, size: 40, color: scheme.primary),
-                              const SizedBox(height: 8),
-                              const Text('Elegir una foto'),
-                            ],
+                        : _image != null
+                        ? AspectRatio(
+                            key: const ValueKey('new'),
+                            aspectRatio: _image!.aspectRatio.clamp(0.8, 1.91),
+                            child: Image.memory(_image!.thumb, fit: BoxFit.cover, gaplessPlayback: true),
+                          )
+                        : existingImage
+                        ? StoryImage(key: const ValueKey('existing'), story: _original!)
+                        : Container(
+                            key: const ValueKey('empty'),
+                            height: 200,
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainer,
+                              border: Border.all(color: scheme.outlineVariant),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(AppIcons.addPhoto, size: 36, color: scheme.primary),
+                                const SizedBox(height: 10),
+                                const Text('Elegir una foto', style: TextStyle(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Una foto tuya o de tu situación. Quitamos la ubicación del archivo.',
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
                           ),
                   ),
                 ),
               ),
-              if (_image != null || existingImage != null)
+              if (!_processingImage && (_image != null || existingImage))
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
@@ -305,7 +339,7 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
                       _image = null;
                       _removeImage = true;
                     }),
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(AppIcons.delete),
                     label: const Text('Quitar foto'),
                   ),
                 ),
@@ -317,7 +351,7 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
                   labelText: 'Ubicación aproximada (opcional)',
                   hintText: 'Ej: Rosario, Santa Fe',
                   helperText: 'Ciudad o barrio. Nunca tu dirección exacta.',
-                  prefixIcon: Icon(Icons.place_outlined),
+                  prefixIcon: Icon(AppIcons.place),
                 ),
               ),
 
@@ -455,7 +489,7 @@ class _StoryFormScreenState extends ConsumerState<StoryFormScreen> {
               ],
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: _saving ? null : _submit,
+                onPressed: _saving || _processingImage ? null : _submit,
                 child: _saving
                     ? const SizedBox(
                         height: 22,

@@ -13,14 +13,18 @@ Future<void> shareStory(Story s) {
   if (s.hasGoal) {
     b
       ..writeln()
-      ..writeln('Reunido: ${formatMoney(s.raisedAmount, s.currency)} '
-          'de ${formatMoney(s.goalAmount!, s.currency)}');
+      ..writeln(
+        'Reunido: ${formatMoney(s.raisedAmount, s.currency)} '
+        'de ${formatMoney(s.goalAmount!, s.currency)}',
+      );
   }
   b
     ..writeln()
-    ..writeln(shareBaseUrl.isNotEmpty
-        ? '$shareBaseUrl/${s.id}'
-        : 'Encontrá esta historia de @${s.authorAlias} en MANO A MANO.')
+    ..writeln(
+      shareBaseUrl.isNotEmpty
+          ? '$shareBaseUrl/${s.id}'
+          : 'Encontrá esta historia de @${s.authorAlias} en MANO A MANO.',
+    )
     ..write('Una historia puede cambiar una vida. Una mano puede hacer la diferencia.');
   return SharePlus.instance.share(ShareParams(text: b.toString(), subject: s.title));
 }

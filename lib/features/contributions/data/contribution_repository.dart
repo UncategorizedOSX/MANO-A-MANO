@@ -36,24 +36,25 @@ class Contribution {
   final DateTime createdAt;
 
   factory Contribution.fromMap(Map<String, dynamic> m) => Contribution(
-        id: m['id'] as String,
-        storyId: m['story_id'] as String,
-        contributorId: m['contributor_id'] as String?,
-        contributorAlias: m['contributor_alias'] as String?,
-        amount: (m['amount'] as num).toDouble(),
-        message: m['message'] as String?,
-        isAnonymous: m['is_anonymous'] as bool,
-        status: ContributionStatus.values.byName(m['status'] as String),
-        createdAt: DateTime.parse(m['created_at'] as String),
-      );
+    id: m['id'] as String,
+    storyId: m['story_id'] as String,
+    contributorId: m['contributor_id'] as String?,
+    contributorAlias: m['contributor_alias'] as String?,
+    amount: (m['amount'] as num).toDouble(),
+    message: m['message'] as String?,
+    isAnonymous: m['is_anonymous'] as bool,
+    status: ContributionStatus.values.byName(m['status'] as String),
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
 }
 
-final contributionRepositoryProvider =
-    Provider((ref) => ContributionRepository(ref.watch(supabaseProvider)));
+final contributionRepositoryProvider = Provider((ref) => ContributionRepository(ref.watch(supabaseProvider)));
 
 /// Aportes de una historia (RLS: el autor ve todos; quien colaboró, los suyos).
-final storyContributionsProvider =
-    FutureProvider.autoDispose.family<List<Contribution>, String>((ref, storyId) {
+final storyContributionsProvider = FutureProvider.autoDispose.family<List<Contribution>, String>((
+  ref,
+  storyId,
+) {
   return ref.watch(contributionRepositoryProvider).fetchForStory(storyId);
 });
 
@@ -75,16 +76,14 @@ class ContributionRepository {
     required double amount,
     String? message,
     required bool anonymous,
-  }) =>
-      _db.from('contributions').insert({
-        'story_id': storyId,
-        'contributor_id': _db.auth.currentUser!.id,
-        'amount': amount,
-        'message': (message?.trim().isEmpty ?? true) ? null : message!.trim(),
-        'is_anonymous': anonymous,
-      });
+  }) => _db.from('contributions').insert({
+    'story_id': storyId,
+    'contributor_id': _db.auth.currentUser!.id,
+    'amount': amount,
+    'message': (message?.trim().isEmpty ?? true) ? null : message!.trim(),
+    'is_anonymous': anonymous,
+  });
 
-  Future<void> review(String contributionId, ContributionStatus status) => _db
-      .from('contributions')
-      .update({'status': status.name}).eq('id', contributionId);
+  Future<void> review(String contributionId, ContributionStatus status) =>
+      _db.from('contributions').update({'status': status.name}).eq('id', contributionId);
 }

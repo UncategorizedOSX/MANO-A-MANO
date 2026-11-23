@@ -23,21 +23,19 @@ class Comment {
   final DateTime createdAt;
 
   factory Comment.fromMap(Map<String, dynamic> m) => Comment(
-        id: m['id'] as String,
-        storyId: m['story_id'] as String,
-        authorId: m['author_id'] as String,
-        authorAlias: (m['author_alias'] as String?) ?? 'Usuario',
-        authorAvatarUrl: m['author_avatar_url'] as String?,
-        body: m['body'] as String,
-        createdAt: DateTime.parse(m['created_at'] as String),
-      );
+    id: m['id'] as String,
+    storyId: m['story_id'] as String,
+    authorId: m['author_id'] as String,
+    authorAlias: (m['author_alias'] as String?) ?? 'Usuario',
+    authorAvatarUrl: m['author_avatar_url'] as String?,
+    body: m['body'] as String,
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
 }
 
-final commentRepositoryProvider =
-    Provider((ref) => CommentRepository(ref.watch(supabaseProvider)));
+final commentRepositoryProvider = Provider((ref) => CommentRepository(ref.watch(supabaseProvider)));
 
-final commentsProvider =
-    FutureProvider.autoDispose.family<List<Comment>, String>((ref, storyId) {
+final commentsProvider = FutureProvider.autoDispose.family<List<Comment>, String>((ref, storyId) {
   return ref.watch(commentRepositoryProvider).fetch(storyId);
 });
 
@@ -56,11 +54,10 @@ class CommentRepository {
   }
 
   Future<void> add(String storyId, String body) => _db.from('comments').insert({
-        'story_id': storyId,
-        'author_id': _db.auth.currentUser!.id,
-        'body': body.trim(),
-      });
+    'story_id': storyId,
+    'author_id': _db.auth.currentUser!.id,
+    'body': body.trim(),
+  });
 
-  Future<void> delete(String commentId) =>
-      _db.from('comments').delete().eq('id', commentId);
+  Future<void> delete(String commentId) => _db.from('comments').delete().eq('id', commentId);
 }

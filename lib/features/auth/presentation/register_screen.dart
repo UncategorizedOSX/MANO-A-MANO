@@ -7,6 +7,7 @@ import '../../../core/utils/errors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/common.dart';
 import '../data/auth_repository.dart';
+import '../../../core/theme/app_icons.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -79,7 +80,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            icon: const Icon(Icons.mark_email_read_outlined, size: 40),
+            icon: const Icon(AppIcons.emailSent, size: 40),
             title: const Text('Revisá tu email'),
             content: Text('Te enviamos un enlace a ${_email.text.trim()} para confirmar tu cuenta.'),
             actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Entendido'))],
@@ -118,7 +119,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Alias público',
                   prefixText: '@',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: Icon(AppIcons.profile),
                 ),
                 validator: Validators.alias,
               ),
@@ -126,7 +127,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(AppIcons.email)),
                 validator: Validators.email,
               ),
               const SizedBox(height: 16),
@@ -136,7 +137,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 child: InputDecorator(
                   decoration: const InputDecoration(
                     labelText: 'Fecha de nacimiento',
-                    prefixIcon: Icon(Icons.cake_outlined),
+                    prefixIcon: Icon(AppIcons.birthday),
                     helperText: 'Tenés que ser mayor de 18 años',
                   ),
                   child: Text(
@@ -151,9 +152,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 decoration: InputDecoration(
                   labelText: 'Contraseña',
                   helperText: 'Mínimo 8 caracteres, con letras y números',
-                  prefixIcon: const Icon(Icons.lock_outline),
+                  prefixIcon: const Icon(AppIcons.lock),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                    icon: Icon(_obscure ? AppIcons.visibility : AppIcons.visibilityOff),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
@@ -165,7 +166,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 obscureText: _obscure,
                 decoration: const InputDecoration(
                   labelText: 'Repetir contraseña',
-                  prefixIcon: Icon(Icons.lock_outline),
+                  prefixIcon: Icon(AppIcons.lock),
                 ),
                 validator: (v) => v != _password.text ? 'Las contraseñas no coinciden' : null,
               ),

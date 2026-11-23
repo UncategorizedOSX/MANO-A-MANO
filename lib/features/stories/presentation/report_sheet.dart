@@ -39,14 +39,16 @@ Future<void> showReportSheet(
             RadioGroup<String>(
               groupValue: reason,
               onChanged: (v) => setState(() => reason = v),
-              child: Column(children: [
-                for (final e in _reasons.entries)
-                  RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    value: e.key,
-                    title: Text(e.value),
-                  ),
-              ]),
+              child: Column(
+                children: [
+                  for (final e in _reasons.entries)
+                    RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      value: e.key,
+                      title: Text(e.value),
+                    ),
+                ],
+              ),
             ),
             TextField(
               controller: details,
@@ -66,7 +68,9 @@ Future<void> showReportSheet(
   );
   if (sent != true || reason == null) return;
   try {
-    await ref.read(storyRepositoryProvider).report(
+    await ref
+        .read(storyRepositoryProvider)
+        .report(
           targetType: targetType,
           targetId: targetId,
           reason: reason!,
