@@ -39,14 +39,17 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           for (var i = 0; i < 5; i++)
             if (_visited.contains(i))
-              IgnorePointer(
-                ignoring: i != _index,
-                child: TickerMode(
-                  enabled: i == _index,
-                  child: AnimatedOpacity(
-                    opacity: i == _index ? 1 : 0,
-                    duration: duration,
-                    curve: Motion.curve,
+              // El fundido va AFUERA del TickerMode: si quedara adentro, la pestaña
+              // que se oculta pausaría su propia animación y quedaría congelada,
+              // visible encima de la pestaña activa.
+              AnimatedOpacity(
+                opacity: i == _index ? 1 : 0,
+                duration: duration,
+                curve: Motion.curve,
+                child: IgnorePointer(
+                  ignoring: i != _index,
+                  child: TickerMode(
+                    enabled: i == _index,
                     child: ExcludeSemantics(excluding: i != _index, child: _tab(i)),
                   ),
                 ),
