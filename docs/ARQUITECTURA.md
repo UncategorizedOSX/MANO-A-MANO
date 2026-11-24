@@ -182,3 +182,7 @@ Auth** (cuenta real; RLS sin cambios). Mayoría de edad por declaración explíc
 proteger la cuenta vinculando email. Migración `20261124120000_acceso_solo_alias.sql` con límites
 anti-spam (3 historias/día, 30 comentarios/hora, 10 novedades/día, 20 aportes/día, 20 denuncias/día).
 Riesgo: más fácil crear cuentas descartables → activar CAPTCHA de Supabase antes de publicar.
+
+### Pendiente: administrador general
+El usuario pidió que la cuenta **A.G.R** sea administradora general más adelante (rol `admin`,
+panel de moderación y registro de acciones, Fase 4).

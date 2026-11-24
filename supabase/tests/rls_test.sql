@@ -170,6 +170,14 @@ select pg_temp.expect_error($q$insert into contributions(story_id,contributor_id
 insert into storage.objects(bucket_id,name) values ('avatars','00000000-0000-0000-0000-00000000000b/a.jpg');
 select pg_temp.expect_error($q$insert into storage.objects(bucket_id,name) values
  ('avatars','00000000-0000-0000-0000-00000000000a/x.jpg')$q$, 'row-level security');
+do $$ begin
+  if (select count(*) from storage.objects) <> 1 then raise exception 'no puede listar sus archivos'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+do $$ begin
+  if (select count(*) from storage.objects) <> 0 then raise exception 've archivos ajenos'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
 \echo 'OK storage'
 
 -- Límites anti-spam: Carla (anónima) puede publicar 3 historias por día
