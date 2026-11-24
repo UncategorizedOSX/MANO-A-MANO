@@ -129,6 +129,10 @@ do $$ declare r record; begin
     raise exception 'vista/contadores incorrectos: %', row_to_json(r);
   end if;
 end $$;
+-- Nadie puede vaciar tablas (TRUNCATE saltea RLS)
+select pg_temp.expect_error($q$truncate stories cascade$q$, 'permission denied');
+-- Acompañar/guardar dos veces no falla (insert que ignora duplicados)
+insert into supports(story_id,user_id) values ('11111111-1111-1111-1111-111111111111',auth.uid()) on conflict do nothing;
 \echo 'OK interacciones del lector'
 
 -- ===== ANA confirma =====

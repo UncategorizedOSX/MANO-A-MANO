@@ -31,7 +31,10 @@ String friendlyError(Object error) {
         error.code == '42883') {
       return 'El servidor todavía no está configurado (faltan las migraciones de la base de datos).';
     }
-    return 'Error del servidor. Intentá de nuevo.';
+    if (error.code == '42501') {
+      return 'El servidor no tiene los permisos configurados (código 42501).';
+    }
+    return 'Error del servidor (código ${error.code ?? '?'}). Intentá de nuevo.';
   }
   if (error is StorageException) return 'No se pudo subir la imagen: ${error.message}';
   final s = error.toString();

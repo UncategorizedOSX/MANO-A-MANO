@@ -189,9 +189,17 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: 0.7)),
+      // Fondo y texto siempre contrastados (en modo oscuro el fondo es claro).
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.ink,
+        backgroundColor: light ? AppColors.ink : AppColors.warmWhite,
+        contentTextStyle: TextStyle(
+          fontFamily: bodyFont,
+          fontSize: 15,
+          height: 1.35,
+          color: light ? AppColors.warmWhite : AppColors.ink,
+        ),
+        actionTextColor: light ? AppColors.softGreen : AppColors.deepGreen,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       bottomSheetTheme: BottomSheetThemeData(

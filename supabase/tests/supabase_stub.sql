@@ -4,9 +4,11 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+-- Igual que los proyectos nuevos de Supabase: las tablas NO reciben
+-- SELECT/INSERT/UPDATE/DELETE automáticamente (sólo TRUNCATE/TRIGGER/REFERENCES).
+alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated;
+alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 
 create schema auth;
 grant usage on schema auth to anon, authenticated;

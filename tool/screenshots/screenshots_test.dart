@@ -135,7 +135,7 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _shot(WidgetTester tester, String name, Widget screen,
-    {bool settle = true, StoryRepository? repo}) async {
+    {bool settle = true, StoryRepository? repo, bool dark = false}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -151,6 +151,8 @@ Future<void> _shot(WidgetTester tester, String name, Widget screen,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       locale: const Locale('es', 'AR'),
       home: screen,
     ),
@@ -185,6 +187,8 @@ void main() {
   testWidgets('00 splash', (t) => _shot(t, '00_splash', const SplashScreen()));
   testWidgets('06 login', (t) => _shot(t, '06_login', const LoginScreen()));
   testWidgets('09 alias', (t) => _shot(t, '09_alias', const AliasScreen()));
+  testWidgets('10 oscuro inicio', (t) => _shot(t, '10_oscuro_inicio', const HomeShell(), dark: true));
+  testWidgets('11 oscuro alias', (t) => _shot(t, '11_oscuro_alias', const AliasScreen(), dark: true));
   testWidgets('07 cargando', (t) => _shot(t, '07_cargando', const HomeShell(), settle: false, repo: _LoadingRepo()));
   // Estado de carga de una foto: se ve el blurhash con la proporción real.
   // (La URL no existe a propósito: en las capturas no se usan fotos de ejemplo.)

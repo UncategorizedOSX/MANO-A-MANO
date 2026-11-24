@@ -18,7 +18,10 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = onDark ? AppColors.deepGreen : Theme.of(context).scaffoldBackgroundColor;
+    final theme = Theme.of(context);
+    // En modo oscuro el trazo principal pasa a blanco cálido para mantener el contraste.
+    final light = !onDark && theme.brightness == Brightness.light;
+    final bg = onDark ? AppColors.deepGreen : theme.scaffoldBackgroundColor;
     return Semantics(
       label: 'MANO A MANO',
       image: true,
@@ -26,7 +29,7 @@ class BrandMark extends StatelessWidget {
         size: Size.square(size),
         painter: _BrandPainter(
           gap: bg,
-          main: onDark ? AppColors.warmWhite : AppColors.deepGreen,
+          main: light ? AppColors.deepGreen : AppColors.warmWhite,
           accent: AppColors.softGreen,
           progress: progress,
         ),
@@ -96,7 +99,9 @@ class BrandWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = onDark ? AppColors.warmWhite : AppColors.deepGreen;
+    final color = onDark || Theme.of(context).brightness == Brightness.dark
+        ? AppColors.warmWhite
+        : AppColors.deepGreen;
     final style = TextStyle(
       fontFamily: AppTheme.bodyFont,
       fontSize: fontSize,

@@ -83,8 +83,14 @@ class StoryRepository {
   Future<String> create(StoryDraft draft, {ProcessedImage? image}) async {
     final data = {...draft.toMap(), 'author_id': _uid};
     if (image != null) data.addAll(await _uploadImage(image));
-    final row = await _db.from('stories').insert(data).select('id').single();
-    return row['id'] as String;
+    try {
+      final row = await _db.from('stories').insert(data).select('id').single();
+      return row['id'] as String;
+    } catch (_) {
+      // Si la historia no se guarda, no dejamos fotos huérfanas en Storage.
+      await _removeQuietly([data['image_path'], data['image_thumb_path']]);
+      rethrow;
+    }
   }
 
   Future<void> update(
@@ -106,7 +112,12 @@ class StoryRepository {
         'image_aspect': null,
       });
     }
-    await _db.from('stories').update(data).eq('id', original.id);
+    try {
+      await _db.from('stories').update(data).eq('id', original.id);
+    } catch (_) {
+      if (newImage != null) await _removeQuietly([data['image_path'], data['image_thumb_path']]);
+      rethrow;
+    }
     if ((newImage != null || removeImage) && original.storagePaths.isNotEmpty) {
       await _db.storage.from(_bucket).remove(original.storagePaths);
     }
@@ -119,6 +130,16 @@ class StoryRepository {
     await _db.from('stories').delete().eq('id', story.id);
     if (story.storagePaths.isNotEmpty) {
       await _db.storage.from(_bucket).remove(story.storagePaths);
+    }
+  }
+
+  Future<void> _removeQuietly(List<Object?> paths) async {
+    final list = paths.whereType<String>().toList();
+    if (list.isEmpty) return;
+    try {
+      await _db.storage.from(_bucket).remove(list);
+    } catch (_) {
+      // La limpieza es de mejor esfuerzo: no ocultamos el error original.
     }
   }
 
@@ -150,7 +171,7 @@ class StoryRepository {
 
   Future<void> setSupported(String storyId, bool value) async {
     if (value) {
-      await _db.from('supports').upsert({'story_id': storyId, 'user_id': _uid});
+      await _db.from('supports').upsert({'story_id': storyId, 'user_id': _uid}, ignoreDuplicates: true);
     } else {
       await _db.from('supports').delete().match({'story_id': storyId, 'user_id': _uid});
     }
@@ -158,7 +179,7 @@ class StoryRepository {
 
   Future<void> setSaved(String storyId, bool value) async {
     if (value) {
-      await _db.from('saved_stories').upsert({'story_id': storyId, 'user_id': _uid});
+      await _db.from('saved_stories').upsert({'story_id': storyId, 'user_id': _uid}, ignoreDuplicates: true);
     } else {
       await _db.from('saved_stories').delete().match({'story_id': storyId, 'user_id': _uid});
     }
@@ -190,11 +211,17 @@ class StoryRepository {
     required String targetId,
     required String reason,
     String? details,
-  }) => _db.from('reports').upsert({
-    'reporter_id': _uid,
-    'target_type': targetType,
-    'target_id': targetId,
-    'reason': reason,
-    'details': details,
-  }, onConflict: 'reporter_id,target_type,target_id');
+  }) => _db
+      .from('reports')
+      .upsert(
+        {
+          'reporter_id': _uid,
+          'target_type': targetType,
+          'target_id': targetId,
+          'reason': reason,
+          'details': details,
+        },
+        onConflict: 'reporter_id,target_type,target_id',
+        ignoreDuplicates: true,
+      );
 }
