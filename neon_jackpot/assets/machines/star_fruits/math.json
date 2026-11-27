@@ -1,0 +1,177 @@
+{
+ "id": "star_fruits",
+ "name": "STAR FRUITS",
+ "version": 1,
+ "reels": 3,
+ "rows": 3,
+ "symbols": [
+  {
+   "id": "seven",
+   "name": "Siete",
+   "kind": "regular"
+  },
+  {
+   "id": "bar",
+   "name": "BAR",
+   "kind": "regular"
+  },
+  {
+   "id": "bell",
+   "name": "Campana",
+   "kind": "regular"
+  },
+  {
+   "id": "melon",
+   "name": "Sand\u00eda",
+   "kind": "regular"
+  },
+  {
+   "id": "grape",
+   "name": "Uvas",
+   "kind": "regular"
+  },
+  {
+   "id": "plum",
+   "name": "Ciruela",
+   "kind": "regular"
+  },
+  {
+   "id": "orange",
+   "name": "Naranja",
+   "kind": "regular"
+  },
+  {
+   "id": "lemon",
+   "name": "Lim\u00f3n",
+   "kind": "regular"
+  },
+  {
+   "id": "cherry",
+   "name": "Cereza",
+   "kind": "regular"
+  }
+ ],
+ "baseReelCounts": [
+  {
+   "cherry": 4,
+   "lemon": 6,
+   "orange": 5,
+   "plum": 4,
+   "grape": 4,
+   "melon": 3,
+   "bell": 3,
+   "bar": 2,
+   "seven": 1
+  },
+  {
+   "cherry": 4,
+   "lemon": 6,
+   "orange": 5,
+   "plum": 4,
+   "grape": 4,
+   "melon": 3,
+   "bell": 3,
+   "bar": 2,
+   "seven": 1
+  },
+  {
+   "cherry": 4,
+   "lemon": 6,
+   "orange": 5,
+   "plum": 4,
+   "grape": 4,
+   "melon": 3,
+   "bell": 3,
+   "bar": 2,
+   "seven": 1
+  }
+ ],
+ "paylines": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   2,
+   1,
+   0
+  ]
+ ],
+ "pays": {
+  "seven": {
+   "3": 250
+  },
+  "bar": {
+   "3": 100
+  },
+  "bell": {
+   "3": 50
+  },
+  "melon": {
+   "3": 30
+  },
+  "grape": {
+   "3": 25
+  },
+  "plum": {
+   "3": 20
+  },
+  "orange": {
+   "3": 18
+  },
+  "lemon": {
+   "3": 14
+  },
+  "cherry": {
+   "1": 2,
+   "2": 6,
+   "3": 16
+  }
+ },
+ "holdNudge": {
+  "holdChancePer1000": 150,
+  "nudgeChancePer1000": 220,
+  "nudges": [
+   {
+    "count": 1,
+    "weight": 50
+   },
+   {
+    "count": 2,
+    "weight": 32
+   },
+   {
+    "count": 3,
+    "weight": 18
+   }
+  ]
+ },
+ "maxWinMultiplier": 1000,
+ "betPerLineLevels": [
+  2000,
+  5000,
+  10000,
+  20000,
+  50000,
+  100000,
+  200000,
+  400000
+ ],
+ "defaultLines": 5
+}

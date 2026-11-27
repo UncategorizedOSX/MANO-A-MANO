@@ -1,4 +1,7 @@
+import 'features.dart';
 import 'slot_symbol.dart';
+
+export 'features.dart';
 
 /// Configuración matemática completa de una tragamonedas.
 ///
@@ -24,6 +27,10 @@ class SlotConfig {
     required this.maxWinMultiplier,
     required this.betPerLineLevels,
     required this.defaultLines,
+    this.type = 'lines',
+    this.holdWin,
+    this.holdNudge,
+    this.ways,
   }) : _byId = {for (final s in symbols) s.id: s} {
     _validate();
   }
@@ -62,16 +69,32 @@ class SlotConfig {
   final List<int> betPerLineLevels;
   final int defaultLines;
 
+  /// "lines" (líneas de pago) o "ways" (formas por adyacencia + cascadas).
+  final String type;
+  final HoldWinConfig? holdWin;
+  final HoldNudgeConfig? holdNudge;
+  final WaysConfig? ways;
+
   final Map<String, SlotSymbol> _byId;
 
   SlotSymbol symbol(String id) => _byId[id]!;
-  int get maxLines => paylines.length;
+  bool get isWays => type == 'ways';
+
+  /// En máquinas de formas, "líneas" es el multiplicador fijo de la ficha.
+  int get maxLines => isWays ? ways!.betMultiplier : paylines.length;
 
   factory SlotConfig.fromJson(Map<String, dynamic> json) {
     final symbols = (json['symbols'] as List).map((e) => SlotSymbol.fromJson(e as Map<String, dynamic>)).toList();
     final order = symbols.map((s) => s.id).toList();
+    final stacks = (json['stacks'] as Map<String, dynamic>? ?? const {}).map((k, v) => MapEntry(k, v as int));
     List<List<String>> strips(String key) => (json[key] as List)
-        .map((reel) => StripBuilder.build((reel as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int)), order))
+        .map(
+          (reel) => StripBuilder.build(
+            (reel as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int)),
+            order,
+            stacks: stacks,
+          ),
+        )
         .toList();
 
     return SlotConfig(
@@ -83,11 +106,13 @@ class SlotConfig {
       symbols: symbols,
       baseStrips: strips('baseReelCounts'),
       freeStrips: json['freeReelCounts'] == null ? strips('baseReelCounts') : strips('freeReelCounts'),
-      paylines: (json['paylines'] as List).map((l) => (l as List).cast<int>().toList()).toList(),
+      paylines: (json['paylines'] as List? ?? const []).map((l) => (l as List).cast<int>().toList()).toList(),
       pays: (json['pays'] as Map<String, dynamic>).map(
         (sym, table) => MapEntry(sym, (table as Map<String, dynamic>).map((n, p) => MapEntry(int.parse(n), p as int))),
       ),
-      scatterPays: (json['scatterPays'] as Map<String, dynamic>).map((n, p) => MapEntry(int.parse(n), p as int)),
+      scatterPays: (json['scatterPays'] as Map<String, dynamic>? ?? const {}).map(
+        (n, p) => MapEntry(int.parse(n), p as int),
+      ),
       groupPays: [
         for (final g in (json['groupPays'] as List? ?? const [])) GroupPay.fromJson(g as Map<String, dynamic>),
       ],
@@ -96,6 +121,10 @@ class SlotConfig {
       maxWinMultiplier: json['maxWinMultiplier'] as int,
       betPerLineLevels: (json['betPerLineLevels'] as List).cast<int>().toList(),
       defaultLines: json['defaultLines'] as int,
+      type: json['type'] as String? ?? 'lines',
+      holdWin: json['holdWin'] == null ? null : HoldWinConfig.fromJson(json['holdWin'] as Map<String, dynamic>),
+      holdNudge: json['holdNudge'] == null ? null : HoldNudgeConfig.fromJson(json['holdNudge'] as Map<String, dynamic>),
+      ways: json['ways'] == null ? null : WaysConfig.fromJson(json['ways'] as Map<String, dynamic>),
     );
   }
 
@@ -106,7 +135,7 @@ class SlotConfig {
 
     check(baseStrips.length == reels && freeStrips.length == reels, 'debe haber una tira por rodillo');
     for (final strip in [...baseStrips, ...freeStrips]) {
-      check(strip.length >= rows, 'tira más corta que la ventana');
+      check(strip.length >= (isWays ? ways!.maxRows : rows), 'tira más corta que la ventana');
       check(strip.every(_byId.containsKey), 'símbolo desconocido en tira');
     }
     for (final line in paylines) {
@@ -116,7 +145,17 @@ class SlotConfig {
     for (final g in groupPays) {
       check(g.symbols.every(_byId.containsKey), 'símbolo desconocido en grupo ${g.name}');
     }
-    check(defaultLines >= 1 && defaultLines <= paylines.length, 'defaultLines fuera de rango');
+    check(defaultLines >= 1 && defaultLines <= maxLines, 'defaultLines fuera de rango');
+    check(isWays == (ways != null), 'type "ways" requiere la sección ways');
+    if (ways != null) {
+      check(
+        ways!.heightWeights.length == ways!.maxRows - ways!.minRows + 1,
+        'heightWeights no coincide con las alturas',
+      );
+    }
+    if (holdWin != null) check(_byId[holdWin!.coinSymbol]?.isCoin ?? false, 'coinSymbol debe ser kind "coin"');
+    final exp = freeSpins?.expanding;
+    if (exp != null) check(exp.candidates.every((c) => pays.containsKey(c.value)), 'símbolo expansivo sin pagos');
     check(maxWinMultiplier > 0, 'maxWinMultiplier inválido');
     check(betPerLineLevels.isNotEmpty && betPerLineLevels.every((b) => b > 0), 'niveles de apuesta inválidos');
   }
@@ -139,7 +178,17 @@ class GroupPay {
 }
 
 class FreeSpinsConfig {
-  const FreeSpinsConfig({required this.awards, required this.multiplier, required this.maxSpins});
+  const FreeSpinsConfig({
+    required this.awards,
+    required this.multiplier,
+    required this.maxSpins,
+    this.retrigger,
+    this.expanding,
+  });
+
+  /// Giros extra por scatters durante los giros gratis (si no se indica, se usa [awards]).
+  final Map<int, int>? retrigger;
+  final ExpandingConfig? expanding;
 
   /// Cantidad de scatters → giros gratis otorgados (también para retrigger).
   final Map<int, int> awards;
@@ -156,6 +205,8 @@ class FreeSpinsConfig {
     awards: (json['awards'] as Map<String, dynamic>).map((n, s) => MapEntry(int.parse(n), s as int)),
     multiplier: json['multiplier'] as int,
     maxSpins: json['maxSpins'] as int,
+    retrigger: json['retrigger'] == null ? null : intMap(json['retrigger']),
+    expanding: json['expanding'] == null ? null : ExpandingConfig.fromJson(json['expanding'] as List),
   );
 }
 
@@ -193,8 +244,15 @@ class BonusWheelConfig {
 /// uniforme a lo largo de la tira (posición ideal (k+0.5)·N/c). Así los
 /// diseñadores editan cantidades y cualquier implementación (cliente,
 /// servidor, auditoría) obtiene exactamente la misma tira.
+///
+/// `stacks`: símbolos que aparecen en bloques consecutivos (p. ej. monedas de
+/// a 2). Se reparten los bloques y luego se expanden.
 class StripBuilder {
-  static List<String> build(Map<String, int> counts, List<String> order) {
+  static List<String> build(Map<String, int> counts, List<String> order, {Map<String, int> stacks = const {}}) {
+    if (stacks.isNotEmpty) {
+      final units = {for (final e in counts.entries) e.key: e.value ~/ (stacks[e.key] ?? 1)};
+      return [for (final id in build(units, order)) ...List.filled(stacks[id] ?? 1, id)];
+    }
     final total = counts.values.fold(0, (a, b) => a + b);
     final slots = <(double, int, String)>[];
     for (final (index, id) in order.indexed) {

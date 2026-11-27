@@ -1,0 +1,258 @@
+{
+ "id": "cosmic_cascade",
+ "name": "COSMIC CASCADE",
+ "version": 1,
+ "type": "ways",
+ "reels": 6,
+ "rows": 7,
+ "symbols": [
+  {
+   "id": "wild",
+   "name": "Agujero negro",
+   "kind": "wild"
+  },
+  {
+   "id": "galaxy",
+   "name": "Galaxia",
+   "kind": "scatter"
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "kind": "regular"
+  },
+  {
+   "id": "comet",
+   "name": "Cometa",
+   "kind": "regular"
+  },
+  {
+   "id": "ring",
+   "name": "Planeta anillado",
+   "kind": "regular"
+  },
+  {
+   "id": "ruby",
+   "name": "Rub\u00ed",
+   "kind": "regular"
+  },
+  {
+   "id": "sapphire",
+   "name": "Zafiro",
+   "kind": "regular"
+  },
+  {
+   "id": "emerald",
+   "name": "Esmeralda",
+   "kind": "regular"
+  },
+  {
+   "id": "amethyst",
+   "name": "Amatista",
+   "kind": "regular"
+  },
+  {
+   "id": "topaz",
+   "name": "Topacio",
+   "kind": "regular"
+  },
+  {
+   "id": "opal",
+   "name": "\u00d3palo",
+   "kind": "regular"
+  },
+  {
+   "id": "quartz",
+   "name": "Cuarzo",
+   "kind": "regular"
+  }
+ ],
+ "baseReelCounts": [
+  {
+   "quartz": 9,
+   "opal": 9,
+   "topaz": 8,
+   "amethyst": 8,
+   "emerald": 7,
+   "sapphire": 7,
+   "ruby": 6,
+   "ring": 5,
+   "comet": 4,
+   "nova": 3,
+   "galaxy": 2
+  },
+  {
+   "quartz": 9,
+   "opal": 9,
+   "topaz": 8,
+   "amethyst": 8,
+   "emerald": 7,
+   "sapphire": 7,
+   "ruby": 6,
+   "ring": 5,
+   "comet": 4,
+   "nova": 3,
+   "wild": 1,
+   "galaxy": 3
+  },
+  {
+   "quartz": 9,
+   "opal": 9,
+   "topaz": 8,
+   "amethyst": 8,
+   "emerald": 7,
+   "sapphire": 7,
+   "ruby": 6,
+   "ring": 5,
+   "comet": 4,
+   "nova": 3,
+   "wild": 1,
+   "galaxy": 3
+  },
+  {
+   "quartz": 9,
+   "opal": 9,
+   "topaz": 8,
+   "amethyst": 8,
+   "emerald": 7,
+   "sapphire": 7,
+   "ruby": 6,
+   "ring": 5,
+   "comet": 4,
+   "nova": 3,
+   "wild": 1,
+   "galaxy": 3
+  },
+  {
+   "quartz": 9,
+   "opal": 9,
+   "topaz": 8,
+   "amethyst": 8,
+   "emerald": 7,
+   "sapphire": 7,
+   "ruby": 6,
+   "ring": 5,
+   "comet": 4,
+   "nova": 3,
+   "wild": 1,
+   "galaxy": 3
+  },
+  {
+   "quartz": 9,
+   "opal": 9,
+   "topaz": 8,
+   "amethyst": 8,
+   "emerald": 7,
+   "sapphire": 7,
+   "ruby": 6,
+   "ring": 5,
+   "comet": 4,
+   "nova": 3,
+   "wild": 1,
+   "galaxy": 3
+  }
+ ],
+ "ways": {
+  "minRows": 2,
+  "maxRows": 7,
+  "heightWeights": [
+   10,
+   20,
+   25,
+   22,
+   15,
+   8
+  ],
+  "betMultiplier": 500,
+  "freeTumbleStep": 1
+ },
+ "pays": {
+  "nova": {
+   "3": 15,
+   "4": 45,
+   "5": 120,
+   "6": 300
+  },
+  "comet": {
+   "3": 12,
+   "4": 30,
+   "5": 75,
+   "6": 150
+  },
+  "ring": {
+   "3": 9,
+   "4": 18,
+   "5": 45,
+   "6": 90
+  },
+  "ruby": {
+   "3": 6,
+   "4": 12,
+   "5": 24,
+   "6": 48
+  },
+  "sapphire": {
+   "3": 5,
+   "4": 9,
+   "5": 18,
+   "6": 36
+  },
+  "emerald": {
+   "3": 5,
+   "4": 9,
+   "5": 18,
+   "6": 36
+  },
+  "amethyst": {
+   "3": 3,
+   "4": 6,
+   "5": 12,
+   "6": 24
+  },
+  "topaz": {
+   "3": 3,
+   "4": 6,
+   "5": 12,
+   "6": 24
+  },
+  "opal": {
+   "3": 3,
+   "4": 5,
+   "5": 9,
+   "6": 18
+  },
+  "quartz": {
+   "3": 3,
+   "4": 5,
+   "5": 9,
+   "6": 18
+  }
+ },
+ "freeSpins": {
+  "awards": {
+   "4": 12,
+   "5": 15,
+   "6": 20
+  },
+  "retrigger": {
+   "3": 5,
+   "4": 5,
+   "5": 5,
+   "6": 5
+  },
+  "multiplier": 1,
+  "maxSpins": 100
+ },
+ "maxWinMultiplier": 1000,
+ "betPerLineLevels": [
+  20,
+  50,
+  100,
+  200,
+  500,
+  1000,
+  2000,
+  4000
+ ],
+ "defaultLines": 500
+}

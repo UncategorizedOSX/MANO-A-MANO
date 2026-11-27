@@ -103,28 +103,48 @@ supabase/
 - Bonus diario y recompensas por anuncio se acreditan sólo en el servidor. Los anuncios usan la
   verificación SSV de AdMob con firma y un id de transacción único para evitar repeticiones.
 
-## Matemática (v2: más premios, más bonus)
+## Un solo motor para todo
 
-Por pedido del producto, las máquinas devuelven **más de lo apostado en promedio** (monedas
-virtuales). El tope sigue siendo x1000 la apuesta total por ronda. Simulaciones de 5 M rondas
-(`docs/sim_*.txt`):
+El motor Dart (`lib/slot_engine/`) se compila a JavaScript con
+`dart compile js -O2 -o docs/prototype/src/engine.js tool/js/engine_bridge.dart` (113 KB).
+El prototipo HTML lo usa tal cual, y la Edge Function de la etapa 4 puede ejecutar el mismo
+archivo en Deno. No hay ports a mano que puedan divergir.
 
-| | NEON SEVEN v2 | TRIPLE NOVA v1 |
+## Mecánicas soportadas
+
+| Mecánica | Configuración (`math.json`) | Máquina |
 |---|---|---|
-| Tipo | 5×3, 20 líneas | clásica 3×3, 5 líneas |
-| RTP | **111,5 % ± 1,1 %** | **108,2 % ± 0,9 %** |
-| Rondas con premio | 56,2 % | 51,7 % |
-| Algún bonus | 1 cada ~40 rondas (giros gratis 1/70 + rueda 1/91) | rueda 1 cada ~62 |
-| Premio x100 o más | 1 cada ~830 rondas | 1 cada ~970 |
-| Comodines | Wild x2 y Wild x3, se multiplican entre sí | Nova x2 y Nova x5 (x10 juntos) |
-| Extras | giros gratis 10/15/25 con premios x3, rueda x5–x1000 | "Cualquier BAR", cereza paga con 1 |
+| Líneas con comodines multiplicadores y pagos mixtos | `pays`, `groupPays`, `multiplier` en el wild | NEON SEVEN, TRIPLE NOVA |
+| Giros gratis con multiplicador y reactivación | `freeSpins.awards / retrigger / multiplier` | NEON SEVEN, DRAGON |
+| Rueda bonus | `bonus.segments` | NEON SEVEN, TRIPLE NOVA |
+| Símbolo expansivo en giros gratis (paga en todas las líneas) | `freeSpins.expanding` | DRAGON JACKPOT |
+| Monedas que se fijan, 3 re-giros que se reinician, Mini/Minor/Major/Grand | `holdWin` | GALAXY COINS |
+| Retener y avances de máquina de bar | `holdNudge` | STAR FRUITS |
+| Rodillos dinámicos 2–7 filas, pagos por formas, cascadas | `type: "ways"`, `ways` | COSMIC CASCADE |
+| Pilas de símbolos en la tira | `stacks` | GALAXY COINS |
 
-Frente a la v1 de NEON SEVEN (RTP 95 %), los premios x100+ salen ~5 veces más seguido, los x500+
-~7 veces más, y hay un bonus cada 40 rondas en lugar de cada 50.
+Reglas a tener en cuenta:
+- **Retener y avances** dependen de cómo juega la persona: el RTP publicado supone avances óptimos
+  y la retención recomendada (el par de rodillos con mayor valor esperado). El servidor guarda la
+  oferta de la jugada anterior y valida que se use una sola vez.
+- **Cascadas:** las fichas nuevas salen de la tira por encima de la parada (sin azar extra), y
+  los scatters se cuentan en la grilla inicial de cada giro. En giros gratis el multiplicador
+  sube +1 por cascada dentro del giro.
 
-Para ajustar: `python3 tool/tune.py <máquina>` regenera el JSON y
-`dart run tool/simulate.dart <máquina> 1000000` lo verifica. `python3 tool/build_prototype.py`
-rearma el prototipo con la matemática y las estadísticas nuevas.
+## Matemática actual (monedas virtuales: RTP mayor a 100 % por pedido del producto)
+
+| Máquina | Tipo | RTP | Rondas con premio | Bonus | x100+ |
+|---|---|---|---|---|---|
+| NEON SEVEN v2 | 5×3, 20 líneas | 111,5 % | 56,2 % | 1/40 | 1/831 |
+| TRIPLE NOVA | clásica 3×3, 5 líneas | 108,2 % | 51,7 % | 1/62 | 1/971 |
+| STAR FRUITS | bar 3×3, 5 líneas | 103,9 % | 51,9 % | avances o retener 1/4 | — |
+| DRAGON JACKPOT | 5×3, 25 líneas, alta volatilidad | 107,9 % | 41,6 % | 1/93 | 1/491 |
+| GALAXY COINS | 5×3, 25 líneas + monedas | 110,8 % | 56,9 % | 1/98 | 1/1.664 |
+| COSMIC CASCADE | 6 rodillos, formas + cascadas | 112,2 % | 58,7 % | 1/94 | 1/428 |
+
+Tope en todas: x1000 la apuesta total por ronda. Reportes completos en `docs/sim_*.txt`.
+Para ajustar: `python3 tool/tune.py <máquina>` → `dart run tool/simulate.dart <máquina> 1000000`
+→ `python3 tool/build_prototype.py`.
 
 ## Dependencias
 
@@ -146,7 +166,8 @@ rearma el prototipo con la matemática y las estadísticas nuevas.
 | 1 | Estructura, lobby y catálogo de 6 máquinas | ✅ hecha (analyze limpio, 9 tests) |
 | — | Motor reutilizable + matemática de NEON SEVEN + simulador | ✅ adelantado |
 | — | Prototipo v1 (lobby + NEON SEVEN) | ✅ aprobado con cambios |
-| — | Prototipo v2: música, efectos, salón, TRIPLE NOVA, celebraciones | ✅ para probar |
+| — | Prototipo v2–v3: música, efectos, TRIPLE NOVA, celebraciones | ✅ |
+| — | Prototipo v4: lobby apaisado + 4 mecánicas nuevas, motor compilado a JS | ✅ para probar |
 | 2 | NEON SEVEN completa en Flutter/Flame | después de aprobar la dirección artística |
 | 3 | Las otras cinco máquinas con el mismo motor | |
 | 4 | Usuarios, saldo en servidor, historial, estadísticas, bonus diario | |

@@ -1,0 +1,22 @@
+=== STAR FRUITS (v1) — 2000000 rondas, 5 líneas ===
+RTP total ............ 103.94 %  (±0.35 % IC95)
+  juego base ......... 103.94 %
+  giros gratis ....... 0.00 %
+  rueda bonus ........ 0.00 %
+  (ajuste por tope) .. 0.00 %
+Frecuencia de acierto  51.86 %
+Giros gratis ......... nunca (promedio 0.0 giros)
+Rueda bonus .......... nunca
+Avances ofrecidos .... 1 cada 8.3 rondas
+Retener ofrecido ..... 1 cada 8.4 rondas
+Premio máximo visto .. x66.0  (rondas con tope x1000: 0)
+Distribución de premios (sobre apuesta total):
+  sin premio         48.14 %   1 cada 2.1 rondas
+  < x1               30.59 %   1 cada 3.3 rondas
+  x1 – x2             8.17 %   1 cada 12.2 rondas
+  x2 – x10           11.41 %   1 cada 8.8 rondas
+  x10 – x100          1.69 %   1 cada 59.0 rondas
+  x100 – x500         0.00 %   nunca
+  x500 – x1000        0.00 %   nunca
+Estrategia: avances óptimos y retención recomendada (par de mayor valor esperado).
+(26504 ms, semilla 20261127)

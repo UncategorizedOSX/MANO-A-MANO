@@ -1,0 +1,531 @@
+/* =============== MOTOR: el mismo código Dart de la app, compilado a JS (NJEngine) =============== */
+const INFO={}, ENGINES={};
+for(const [id,c] of Object.entries(CONFIGS)){
+  const info=JSON.parse(NJEngine.load(JSON.stringify(c))); INFO[id]=info;
+  const sym=Object.fromEntries(info.symbols.map(s=>[s.id,s]));
+  ENGINES[id]={info,base:info.base,free:info.free,sym,kind:k=>sym[k].kind,
+    play:(bet,lines,held)=>JSON.parse(NJEngine.play(id,bet,lines,held?JSON.stringify(held):null)),
+    nudge:plan=>JSON.parse(NJEngine.nudge(id,JSON.stringify(plan)))};
+}
+
+/* =============== CATÁLOGO =============== */
+const MACHINES=[
+  {id:'neon_seven',name:'NEON SEVEN',mech:'WILDS x2·x3',cats:['featured','video'],c:['#1a0530','#ff3dcb','#3df2ff'],cab:'cab-neon',logo:'<div class="neon">NEON SEVEN</div>',lineSteps:[1,5,10,15,20],badge:'NUEVA'},
+  {id:'galaxy_coins',name:'GALAXY COINS',mech:'MONEDAS',cats:['featured','bonus','video'],c:['#0c0630','#9d7bff','#ffc94d'],cab:'cab-galaxy',logo:'<div class="neon" style="text-shadow:0 0 4px #fff,0 0 12px #9d7bff,0 0 28px #9d7bff">GALAXY COINS</div>',lineSteps:[1,5,10,15,20,25],badge:'JACKPOTS'},
+  {id:'cosmic_cascade',name:'COSMIC CASCADE',mech:'CASCADAS',cats:['featured','video','bonus'],c:['#021a1f','#3dffb4','#b04dff'],cab:'cab-cosmic',logo:'<div class="neon" style="text-shadow:0 0 4px #fff,0 0 12px #3dffb4,0 0 28px #3dffb4">COSMIC CASCADE</div>',badge:'117.649 FORMAS'},
+  {id:'dragon_jackpot',name:'DRAGON JACKPOT',mech:'EXPANSIVO',cats:['video','bonus'],c:['#2a0303','#ff6a1f','#ffc94d'],cab:'cab-dragon',logo:'<div class="goldtxt">DRAGON JACKPOT</div>',lineSteps:[1,5,10,15,20,25],badge:'ALTA VOLATILIDAD'},
+  {id:'triple_nova',name:'TRIPLE NOVA',mech:'x2 · x5 = x10',cats:['classic'],c:['#2a0410','#ffc94d','#ff2e4d'],cab:'cab-classic',logo:'<div class="goldtxt">TRIPLE NOVA</div>',lineSteps:[1,3,5]},
+  {id:'star_fruits',name:'STAR FRUITS',mech:'RETENER · AVANZAR',cats:['classic'],c:['#04210c','#7dff9b','#ffc94d'],cab:'cab-fruit',logo:'<div class="goldtxt">STAR FRUITS</div>',lineSteps:[1,3,5],badge:'DE BAR'},
+  {id:'vegas_royale',name:'VEGAS ROYALE',mech:'PRÓXIMAMENTE',cats:['classic'],c:['#200508','#ff2e4d','#ffc94d'],glyph:'♛'},
+  {id:'pharaoh_gold',name:'PHARAOH GOLD',mech:'PRÓXIMAMENTE',cats:['video'],c:['#1f1405','#ffc94d','#2ec4b6'],glyph:'☥'},
+  {id:'ocean_treasure',name:'OCEAN TREASURE',mech:'PRÓXIMAMENTE',cats:['video'],c:['#021a26','#2ee6c9','#4d8bff'],glyph:'◈'},
+  {id:'cyber_x',name:'CYBER X',mech:'PRÓXIMAMENTE',cats:['video'],c:['#040b1c','#3df2ff','#9dff3d'],glyph:'X'},
+];
+const MB=Object.fromEntries(MACHINES.map(m=>[m.id,m]));
+const TILE_ART={neon_seven:'seven',galaxy_coins:'coin',cosmic_cascade:'nova',dragon_jackpot:'dragon',triple_nova:'nova5',star_fruits:'cherry'};
+const CATS=[['featured','★','Destacadas'],['classic','7','Clásicas'],['video','▶','Video'],['bonus','◎','Bonus'],['all','≡','Todas']];
+const LINE_COLORS=['#ff3dcb','#3df2ff','#ffc94d','#7dff9b','#b04dff','#ff8a3d','#4d8bff','#ff2e4d','#d8ff3d','#ff9cf0'];
+
+/* =============== ESTADO =============== */
+const S={balance:20000000,betIdx:{},lines:{},busy:false,auto:false,turbo:false,machine:null,cat:'featured',
+  before:null,after:null,delta:null,rounds:0,bet:0,won:0,best:0,bonuses:0,dailyDone:false,hourlyAt:0,
+  nudge:null,holdAvail:false,held:null};
+try{ S.dailyDone=localStorage.getItem('nj-daily')===new Date().toDateString(); S.hourlyAt=+localStorage.getItem('nj-hourly')||0; }catch(e){}
+const HOURLY=1000000, HOURLY_MS=60*60*1000;
+const fmt=n=>Math.round(n).toLocaleString('es-AR');
+const compact=n=>n>=1e9?(n/1e9).toLocaleString('es-AR',{maximumFractionDigits:1})+'B':n>=1e6?(n/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+'M':n>=1e3?(n/1e3).toLocaleString('es-AR',{maximumFractionDigits:1})+'K':String(n);
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,S.turbo?ms*.45:ms));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const M=()=>S.machine, C=()=>CONFIGS[M()], E=()=>ENGINES[M()], MI=()=>MB[M()];
+const isWays=id=>(CONFIGS[id||M()]||{}).type==='ways';
+const levels=()=>C().betPerLineLevels;
+const bpl=()=>levels()[S.betIdx[M()]??2];
+const lines=()=>isWays()?C().ways.betMultiplier:(S.lines[M()]??C().defaultLines);
+const totalBet=()=>bpl()*lines();
+const maxPrize=id=>{ const c=CONFIGS[id]; return c.betPerLineLevels.at(-1)*(c.type==='ways'?c.ways.betMultiplier:c.paylines.length)*c.maxWinMultiplier; };
+
+function toast(t){ const el=document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2600); }
+function balanceHTML(){ return `<div class="balance" id="balbox" aria-label="Saldo"><div class="coin">N</div><span id="bal">${fmt(S.balance)}</span></div>`; }
+function animateNumber(el,from,to,ms,onTick){ if(!el) return Promise.resolve(); const t0=performance.now(); return new Promise(res=>{ const step=t=>{ const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3), v=from+(to-from)*e; el.textContent=fmt(v); onTick&&onTick(v,k); if(k<1&&!el._skip) requestAnimationFrame(step); else { el.textContent=fmt(to); el._skip=false; res(); } }; requestAnimationFrame(step); }); }
+function setBalance(v,animate){ const from=S.balance; S.balance=v; const el=$('#bal'); if(!el) return; if(animate){ animateNumber(el,from,v,800); const b=$('#balbox'); b.classList.add('bump'); setTimeout(()=>b.classList.remove('bump'),250);} else el.textContent=fmt(v); }
+function soundButtons(){ return `<button class="iconbtn" id="tMusic" aria-pressed="${AU.music}" aria-label="Música" title="Música">♫</button><button class="iconbtn" id="tSfx" aria-pressed="${AU.sfx}" aria-label="Efectos" title="Efectos">✦</button>`; }
+function wireSound(){ const m=$('#tMusic'), x=$('#tSfx');
+  m&&(m.onclick=()=>{ AU.init(); AU.setBus('music',!AU.music); m.setAttribute('aria-pressed',AU.music); });
+  x&&(x.onclick=()=>{ AU.init(); AU.setBus('sfx',!AU.sfx); x.setAttribute('aria-pressed',AU.sfx); }); }
+function haptic(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+/* =============== ARTE: relieve + baldosa =============== */
+const DECO={};
+function decorate(svg,machine){
+  const inner=svg.replace(/^<svg viewBox="0 0 100 100">/,'').replace(/<\/svg>$/,'');
+  if(!inner.trim()) return svg;
+  const glass=['neon_seven','galaxy_coins','cosmic_cascade'].includes(machine);
+  const tile=glass?'<rect x="3" y="3" width="94" height="94" rx="17" fill="url(#tile-neon)" stroke="rgba(176,77,255,.45)" stroke-width="1.5"/>':'';
+  const gloss=glass?'<path d="M8 20Q8 8 20 8h60q12 0 12 12v14Q50 46 8 34z" fill="url(#gloss)"/>':'';
+  return `<svg viewBox="0 0 100 100">${tile}<g class="fx" filter="url(#bevel)" transform="${glass?'translate(9 9) scale(.82)':''}">${inner}</g>${gloss}</svg>`;
+}
+function art(id,m=M()){ const k=m+':'+id; if(!DECO[k]) DECO[k]=decorate(ART[m][id],m); return DECO[k]; }
+function cellHTML(id){ return `<div class="cell" data-sym="${id}">${art(id)}</div>`; }
+
+/* =============== LOBBY (apaisado) =============== */
+function hourlyLeft(){ return Math.max(0,S.hourlyAt+HOURLY_MS-Date.now()); }
+function clockTxt(ms){ const s=Math.ceil(ms/1000); return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':'); }
+let lobbyTimer;
+function renderLobby(){
+  S.machine=null; AU.intense=false; clearInterval(lobbyTimer);
+  const list=MACHINES.filter(m=>S.cat==='all'||m.cats.includes(S.cat));
+  $('#app').innerHTML=`<section class="view lobby">
+    <header class="ltop"><div class="brand"><div class="neon">NEON</div><div class="goldtxt">JACKPOT</div></div>
+      <div class="center"><button class="bigbonus" id="daily" ${S.dailyDone?'disabled':''}>${S.dailyDone?'RUEDA DIARIA':'¡GIRÁ LA RUEDA!'}<small>${S.dailyDone?'VOLVÉ MAÑANA':'HASTA 10.000.000 GRATIS'}</small></button></div>
+      ${balanceHTML()}${soundButtons()}</header>
+    <nav class="rail" aria-label="Categorías">${CATS.map(([k,i,l])=>`<button class="cat" data-cat="${k}" aria-pressed="${S.cat===k}"><i>${i}</i>${l}</button>`).join('')}</nav>
+    <section class="floor" id="floor"><div class="tiles">${list.map((m,i)=>tileHTML(m,i,i===0&&S.cat==='featured')).join('')}</div></section>
+    <aside class="rright">
+      <button class="event ${S.dailyDone?'':'ready'}" id="evDaily">${S.dailyDone?'':'<span class="dot"></span>'}<div class="mini"></div><b>Rueda diaria</b>${S.dailyDone?'Mañana otra vez':'¡Lista!'}</button>
+      <div class="event"><b>Tu sesión</b><span class="num">${S.rounds}</span>rondas<span class="num">${compact(S.best)}</span>mayor premio</div>
+      <div class="event"><b>Bonus</b><span class="num">${S.bonuses}</span>activados</div>
+    </aside>
+    <footer class="lbottom">
+      <button class="bbtn" id="bStats"><i>▤</i>Estadísticas</button>
+      <div class="hourly"><div class="t"><b id="hTitle"></b><div class="bar"><div id="hBar"></div></div></div><span class="clock" id="hClock"></span><button class="pill" id="hClaim">COBRAR</button></div>
+      <span class="disclaimer">Monedas virtuales sin valor. No se apuesta dinero real ni se canjean premios. Prototipo.</span>
+    </footer></section>`;
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{ AU.init(); AU.click(); S.cat=b.dataset.cat; renderLobby(); });
+  document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{ AU.init(); AU.click(); haptic(15); const m=MB[t.dataset.id];
+    if(CONFIGS[m.id]) location.hash=m.id.replace(/_/g,'-'); else toast(`${m.name} llega en las próximas entregas con el mismo motor.`); });
+  $('#daily').onclick=dailyWheel; $('#evDaily').onclick=dailyWheel; $('#bStats').onclick=showStats;
+  $('#hClaim').onclick=()=>{ if(hourlyLeft()>0) return; S.hourlyAt=Date.now(); try{ localStorage.setItem('nj-hourly',S.hourlyAt); }catch(e){} AU.init(); AU.win(4); coinShower(50); setBalance(S.balance+HOURLY,true); toast(`+${fmt(HOURLY)} monedas`); tickHourly(); };
+  const fl=$('#floor'); fl.addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&matchMedia('(orientation:landscape)').matches){ fl.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+  wireSound(); tickHourly(); lobbyTimer=setInterval(tickHourly,1000);
+}
+function tickHourly(){ const left=hourlyLeft(), t=$('#hTitle'); if(!t) return clearInterval(lobbyTimer);
+  t.textContent=left?`Bonus por hora: ${fmt(HOURLY)}`:`¡Bonus por hora listo! ${fmt(HOURLY)}`; $('#hClock').textContent=left?clockTxt(left):'¡YA!';
+  $('#hBar').style.width=(100*(1-left/HOURLY_MS))+'%'; $('#hClaim').disabled=left>0; }
+function tileHTML(m,i,featured){
+  const playable=!!CONFIGS[m.id], a=playable?`<div class="art">${art(TILE_ART[m.id],m.id)}</div>`:`<div class="art glyph">${m.glyph}</div>`;
+  return `<button class="tile ${featured?'featured':''} ${playable?'':'soon'}" data-id="${m.id}" style="--c0:${m.c[0]};--c1:${m.c[1]};--c2:${m.c[2]};animation-delay:${i*60}ms">
+    <div class="rays"></div>${m.badge?`<div class="badge">${m.badge}</div>`:''}<div class="mech">${m.mech}</div>${a}
+    <div class="name">${m.name}</div>${featured&&playable?'<div class="playbtn">JUGAR</div>':''}
+    <div class="maxwin">${playable?`MÁX ${fmt(maxPrize(m.id))}`:'PRÓXIMAMENTE'}</div></button>`;
+}
+async function dailyWheel(){
+  if(S.dailyDone) return; AU.init();
+  const prizes=[500000,1000000,2000000,3000000,5000000,10000000], weights=[30,25,20,12,9,4];
+  let r=Math.floor(Math.random()*100), idx=0; for(;idx<prizes.length;idx++){ if(r<weights[idx]) break; r-=weights[idx]; }
+  await spinWheel({title:'RUEDA DIARIA',labels:prizes.map(compact),index:idx,result:`+${fmt(prizes[idx])}`});
+  S.dailyDone=true; try{ localStorage.setItem('nj-daily',new Date().toDateString()); }catch(e){}
+  setBalance(S.balance+prizes[idx],true); coinShower(60); renderLobby();
+}
+function showStats(){
+  const o=document.createElement('div'); o.className='overlay';
+  o.innerHTML=`<div class="sheet"><h3>ESTADÍSTICAS DE LA SESIÓN</h3><div class="kpis"><div><b>${S.rounds}</b>Rondas</div><div><b>${compact(S.bet)}</b>Apostado</div><div><b>${compact(S.won)}</b>Ganado</div><div><b>${compact(S.best)}</b>Mayor premio</div></div>
+    <p>Retorno de tu sesión: <b>${S.bet?(100*S.won/S.bet).toLocaleString('es-AR',{maximumFractionDigits:1})+' %':'—'}</b>. Bonus activados: <b>${S.bonuses}</b>.</p><button class="closebtn">Cerrar</button></div>`;
+  document.body.appendChild(o); o.querySelector('.closebtn').onclick=()=>o.remove();
+}
+
+/* =============== MÁQUINA =============== */
+let reelEls=[];
+function renderMachine(id){
+  S.machine=id; S.auto=false; S.nudge=null; S.holdAvail=false; S.held=null; clearInterval(lobbyTimer);
+  if(S.betIdx[id]==null) S.betIdx[id]=2;
+  const c=C(), mi=MI(), ways=isWays(), classic=!!c.holdNudge;
+  const wilds=c.symbols.filter(s=>s.kind==='wild'&&s.multiplier>1);
+  const chips=[...wilds.map(w=>`<span class="chip">WILD x${w.multiplier}</span>`)];
+  if(c.freeSpins) chips.push(`<span class="chip" id="chipFs">GIROS GRATIS${c.freeSpins.multiplier>1?' x'+c.freeSpins.multiplier:''}</span>`);
+  if(c.bonus) chips.push('<span class="chip">RUEDA x1000</span>');
+  if(c.holdWin) chips.push(`<span class="chip">${c.holdWin.triggerCount} MONEDAS = BONUS</span><span class="chip">GRAND x${c.holdWin.grandMultiplier}</span>`);
+  if(classic) chips.push('<span class="chip">RETENER</span><span class="chip">AVANCES</span>');
+  if(ways) chips.push('<span class="chip wayscount" id="waysCount">FORMAS</span><span class="chip" id="chipMult" hidden>x1</span>');
+  else chips.push('<span class="chip" id="chipLines"></span>');
+  $('#app').innerHTML=`<section class="view machine">
+    <header class="mbar"><button class="iconbtn" id="back" aria-label="Volver al lobby">‹</button><div class="title">${mi.logo}</div>${balanceHTML()}${soundButtons()}</header>
+    <div class="stage" id="stage">
+      <div class="cabinet ${mi.cab}" id="cab"><div class="bulbs"></div>
+        <div class="status">${chips.join('')}</div>
+        <div id="reelwrap">${ways?`<div class="ways" id="reels" style="grid-template-columns:repeat(${c.reels},auto)">${Array.from({length:c.reels},(_,r)=>`<div class="wcol" id="wcol${r}"></div>`).join('')}</div>`
+          :`<div class="reels" id="reels" style="grid-template-columns:repeat(${c.reels},auto)">${Array.from({length:c.reels},(_,r)=>`<div class="reel" id="reel${r}"><div class="strip"></div></div>`).join('')}<svg id="lines"></svg></div>`}</div>
+        ${classic?`<div class="reelbtns" id="reelbtns" style="grid-template-columns:repeat(${c.reels},var(--cw))"></div>`:''}
+      </div>
+      <div class="msg" id="msg">Tocá <b>GIRAR</b>. Todo resultado sale del motor certificado por simulación.</div>
+    </div>
+    <footer class="controls">
+      <div class="ctl"><small>${ways?'APUESTA':'APUESTA/LÍNEA'}</small><div class="stepper"><button class="step" id="betDown" aria-label="Bajar apuesta">−</button><div class="betval" id="bpl"></div><button class="step" id="betUp" aria-label="Subir apuesta">+</button></div></div>
+      ${ways?'':`<div class="ctl"><small>LÍNEAS</small><div class="stepper"><button class="step" id="linDown" aria-label="Menos líneas">−</button><div class="betval" id="lin"></div><button class="step" id="linUp" aria-label="Más líneas">+</button></div></div>`}
+      <div class="ctl winctl"><small>GANANCIA · APUESTA <span id="tb"></span></small><div class="amt" id="win">0</div><div class="x" id="winx"></div><div class="ledger" id="ledger"></div></div>
+      <div class="tools"><button class="tool" id="auto" aria-pressed="false">AUTO</button><button class="tool" id="turbo" aria-pressed="${S.turbo}">TURBO</button><button class="tool" id="maxbet">MÁX</button><button class="tool" id="info">PREMIOS</button></div>
+      <button class="spin" id="spin">GIRAR<small id="spinSub"></small></button>
+    </footer></section>`;
+  sizeMachine();
+  if(ways){ const e=E(); for(let r=0;r<c.reels;r++){ const h=3+Math.floor(Math.random()*3), s=e.base[r], st=Math.floor(Math.random()*s.length); renderCol(r,Array.from({length:h},(_,i)=>s[(st+i)%s.length]),true); } $('#waysCount').textContent='HASTA 117.649 FORMAS'; }
+  else { reelEls=Array.from({length:c.reels},(_,r)=>$('#reel'+r)); const e=E(); reelEls.forEach((el,r)=>{ const s=e.base[r], st=Math.floor(Math.random()*s.length); setStrip(el,[0,1,2].map(i=>s[(st+i)%s.length])); }); }
+  $('#back').onclick=()=>{ if(!S.busy&&!S.nudge){ S.auto=false; location.hash='lobby'; } };
+  $('#spin').onclick=()=>{ AU.init(); if(S.auto){ setAuto(false); return; } doSpin(); };
+  $('#betUp').onclick=()=>changeBet(1); $('#betDown').onclick=()=>changeBet(-1);
+  if(!ways){ $('#linUp').onclick=()=>changeLines(1); $('#linDown').onclick=()=>changeLines(-1); }
+  $('#auto').onclick=()=>{ AU.init(); setAuto(!S.auto); if(S.auto&&!S.busy) doSpin(); };
+  $('#turbo').onclick=e2=>{ S.turbo=!S.turbo; e2.currentTarget.setAttribute('aria-pressed',S.turbo); AU.click(); };
+  $('#maxbet').onclick=()=>{ if(S.busy) return; if(!ways) S.lines[M()]=C().paylines.length; let i=levels().length-1; while(i>0&&levels()[i]*lines()>S.balance) i--; S.betIdx[M()]=i; AU.laser(); updateControls(); };
+  $('#info').onclick=showPaytable; wireSound();
+  renderReelButtons(); updateLedger(); updateControls(); requestAnimationFrame(fitCabinet);
+}
+function sizeMachine(){
+  const st=$('#stage'); if(!st||!M()) return; const c=C(), ways=isWays();
+  const extra=30+(c.holdNudge?40:0); // chips + botones de rodillo
+  const W=st.clientWidth-56, H=st.clientHeight-extra-60;
+  const reels=$('#reels');
+  if(ways){ const colH=Math.max(160,Math.min(H,W/c.reels*2.6)); const cw=Math.floor(Math.min((W-12-4*(c.reels-1))/c.reels,colH/2.1));
+    reels.style.setProperty('--colh',Math.floor(colH)+'px'); reels.style.setProperty('--cw',cw+'px'); }
+  else { const n=c.reels, wide=n<=3?1.3:1; const cell=Math.floor(Math.max(54,Math.min((W-12-5*(n-1))/(n*wide),H/3)));
+    const host=$('#cab'); host.style.setProperty('--cell',cell+'px'); host.style.setProperty('--cw',Math.floor(cell*wide)+'px'); }
+}
+function fitCabinet(){ // escala el gabinete para que entre completo en el escenario
+  const st=$('#stage'), cab=$('#cab'); if(!st||!cab) return; cab.style.transform='none';
+  const portrait=matchMedia('(orientation:portrait)').matches;
+  const s=Math.min(1,(st.clientWidth-12)/cab.offsetWidth,portrait?1:(st.clientHeight-28)/cab.offsetHeight);
+  cab.style.transform=s<1?`scale(${s})`:'none'; }
+addEventListener('resize',()=>{ if(M()&&!S.busy){ sizeMachine(); if(isWays()) relayoutWays(); fitCabinet(); } });
+function setStrip(el,ids){ const s=el.querySelector('.strip'); s.style.transition='none'; s.style.transform='translateY(0)'; s.innerHTML=ids.map(cellHTML).join(''); }
+function changeBet(d){ if(S.busy||S.nudge) return; S.betIdx[M()]=Math.max(0,Math.min(levels().length-1,(S.betIdx[M()]??2)+d)); AU.init(); AU.click(); haptic(8); updateControls(); }
+function changeLines(d){ if(S.busy||S.nudge) return; const st=MI().lineSteps, i=Math.max(0,st.indexOf(lines())); S.lines[M()]=st[Math.max(0,Math.min(st.length-1,i+d))]; AU.init(); AU.click(); haptic(8); updateControls(); previewLines(); }
+function setAuto(on){ S.auto=on; $('#auto')?.setAttribute('aria-pressed',on); const sp=$('#spin'); if(sp){ sp.classList.toggle('auto',on); sp.firstChild.textContent=on?'PARAR':'GIRAR'; } updateControls(); }
+function updateControls(){
+  if(!M()||!$('#bpl')) return; const ways=isWays(), lock=S.busy||S.auto||!!S.nudge;
+  $('#bpl').textContent=compact(ways?totalBet():bpl()); $('#tb').textContent=fmt(totalBet()); $('#spinSub').textContent=S.auto?'AUTO':compact(totalBet());
+  if(!ways){ $('#lin').textContent=lines(); $('#chipLines').textContent=lines()+(lines()===1?' LÍNEA':' LÍNEAS'); }
+  const tooMuch=totalBet()>S.balance;
+  $("#spin").disabled=(S.busy&&!S.auto)||(tooMuch&&!S.auto&&!S.nudge);
+  ['betUp','betDown','linUp','linDown','maxbet'].forEach(k=>{ const b=$('#'+k); if(b) b.disabled=lock; });
+  if(!lock){ $('#betUp').disabled=S.betIdx[M()]===levels().length-1; $('#betDown').disabled=S.betIdx[M()]===0;
+    if(!ways){ const st=MI().lineSteps; $('#linUp').disabled=lines()===st.at(-1); $('#linDown').disabled=lines()===st[0]; } }
+  if(tooMuch&&!S.busy) $('#msg').innerHTML='La apuesta supera tu saldo. <b>Bajala</b> para seguir jugando.';
+}
+function updateLedger(){ const el=$('#ledger'); if(!el) return;
+  if(S.before==null){ el.innerHTML=`Saldo <b>${fmt(S.balance)}</b>`; return; }
+  el.innerHTML=`Antes <b>${compact(S.before)}</b> → Después <b>${compact(S.after)}</b> <span class="${S.delta>=0?'up':'down'}">${S.delta>=0?'+':'−'}${compact(Math.abs(S.delta))}</span>`; }
+function cellCenter(r,row){ const reels=$('#reels'), cab=$('#cab'), cell=parseFloat(getComputedStyle(cab).getPropertyValue('--cell')), cw=parseFloat(getComputedStyle(cab).getPropertyValue('--cw')); return [r*(cw+5)+cw/2,row*cell+cell/2]; }
+function drawLines(wins,flash){ const svg=$('#lines'); if(!svg) return;
+  svg.innerHTML=wins.map(w=>{ const pts=C().paylines[w.line].map((row,r)=>cellCenter(r,row).join(',')).join(' '), col=LINE_COLORS[w.line%LINE_COLORS.length];
+    return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".95" ${flash?'class="lineflash" stroke-dasharray="14 6"':''} style="filter:drop-shadow(0 0 6px ${col})"/>`; }).join(''); }
+let pvT; function previewLines(){ drawLines(Array.from({length:lines()},(_,i)=>({line:i}))); clearTimeout(pvT); pvT=setTimeout(()=>{ if(!S.busy) drawLines([]); },900); }
+function clearHighlights(){ document.querySelectorAll('.cell,.wcell').forEach(c=>c.classList.remove('win','dim','expand')); document.querySelectorAll('.cval').forEach(v=>v.remove()); drawLines([]); }
+
+/* --- botones bajo los rodillos (máquina de bar) --- */
+function renderReelButtons(){
+  const host=$('#reelbtns'); if(!host) return; const n=C().reels;
+  if(S.nudge){ host.innerHTML=Array.from({length:n},(_,r)=>`<button class="rb" data-r="${r}" ${S.nudge.left?'':'disabled'}>▼ AVANZAR</button>`).join('');
+    host.querySelectorAll('.rb').forEach(b=>b.onclick=()=>nudgeReel(+b.dataset.r)); }
+  else if(S.holdAvail){ host.innerHTML=Array.from({length:n},(_,r)=>`<button class="rb hold" data-r="${r}" aria-pressed="${!!S.held[r]}">RETENER</button>`).join('');
+    host.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{ const r=+b.dataset.r; S.held[r]=!S.held[r]; b.setAttribute('aria-pressed',S.held[r]); reelEls[r].classList.toggle('held',S.held[r]); AU.click(); }); }
+  else host.innerHTML=Array.from({length:n},()=>`<button class="rb hold" disabled>RETENER</button>`).join('');
+}
+function nudgeReel(r){
+  const nd=S.nudge; if(!nd||!nd.left) return; nd.left--; nd.plan[r]++; AU.stop(r,3); haptic(10);
+  const s=E().base[r], len=s.length, top=((nd.stops[r]-nd.plan[r])%len+len)%len, el=reelEls[r], strip=el.querySelector('.strip');
+  const cell=parseFloat(getComputedStyle($('#cab')).getPropertyValue('--cell'));
+  const ids=[0,1,2,3].map(i=>s[(top+i)%len]);
+  strip.style.transition='none'; strip.innerHTML=ids.map(cellHTML).join(''); strip.style.transform=`translateY(${-cell}px)`; strip.getBoundingClientRect();
+  strip.style.transition='transform .28s cubic-bezier(.3,1.4,.5,1)'; strip.style.transform='translateY(0)';
+  setTimeout(()=>{ strip.style.transition='none'; strip.innerHTML=ids.slice(0,3).map(cellHTML).join(''); },300);
+  $('#msg').innerHTML=`Avances restantes: <b>${nd.left}</b>. ${nd.left?'Tocá ▼ en el rodillo que quieras bajar, o GIRAR para terminar.':''}`;
+  renderReelButtons(); if(!nd.left) setTimeout(finishNudges,450);
+}
+async function finishNudges(){
+  const nd=S.nudge; if(!nd) return; S.nudge=null; renderReelButtons();
+  const res=E().nudge(nd.plan), bet=res.totalBet;
+  if(res.total>0){ await showWins(res.base,bet); const el=$('#win'); await animateNumber(el,0,res.total,700,()=>Math.random()<.3&&AU.coin());
+    S.after+=res.total; S.delta+=res.total; S.won+=res.total; S.best=Math.max(S.best,res.total); setBalance(S.balance+res.total,true); updateLedger();
+    if(res.total/bet>=10) await bigWin(res.total,bet,res.capped); }
+  else $('#msg').innerHTML='Los avances no formaron premio esta vez.';
+  updateControls(); if(S.auto) setTimeout(()=>{ if(S.auto&&M()) doSpin(); },400);
+}
+
+/* --- rodillos de líneas --- */
+function spinReels(o,fast,held){
+  const e=E(), strips=o.mode==='free'?e.free:e.base, n=strips.length, cell=parseFloat(getComputedStyle($('#cab')).getPropertyValue('--cell')), turbo=S.turbo||fast;
+  const k=id=>{ const kk=e.kind(id); return kk==='scatter'||kk==='bonus'; };
+  const hot=o.grid.slice(0,n-1).filter(col=>col.some(k)).length>=2;
+  return Promise.all(reelEls.map((el,r)=>new Promise(res=>{
+    if(held&&held[r]){ res(); return; }
+    const s=strips[r], extra=(hot&&r===n-1)?18:0, K=(turbo?8:14)+r*(turbo?3:5)+extra, stop=o.stops[r];
+    const ids=Array.from({length:K+3},(_,j)=>s[(stop+j)%s.length]);
+    const strip=el.querySelector('.strip'); strip.style.transition='none'; strip.innerHTML=ids.map(cellHTML).join('');
+    strip.style.transform=`translateY(${-K*cell}px)`; el.classList.add('blur'); strip.getBoundingClientRect();
+    const dur=reduced?60:(turbo?420:760)+r*(turbo?110:230)+(extra?900:0);
+    if(extra) setTimeout(()=>AU.anticipate(),dur-1200);
+    strip.style.transition=`transform ${dur}ms cubic-bezier(.22,.1,.25,1.1)`; strip.style.transform='translateY(0)';
+    setTimeout(()=>{ el.classList.remove('blur'); AU.stop(r,n); haptic(6); strip.style.transition='none'; strip.innerHTML=ids.slice(0,3).map(cellHTML).join(''); res(); },dur);
+  })));
+}
+function cellAt(r,row){ return reelEls[r].querySelectorAll('.cell')[row]; }
+function labelCoins(coins,bet){ coins.forEach(c=>{ const el=cellAt(c.reel,c.row); if(!el) return; const v=document.createElement('span'); v.className='cval'+(c.label?' jp':''); v.textContent=c.label||compact(c.mult*bet); el.appendChild(v); }); }
+async function showWins(o,bet,expandingId){
+  const e=E(); if(o.coins&&o.coins.length) labelCoins(o.coins,bet);
+  if(!o.wins.length && !o.scatterWin && !o.bonus && !o.fsAwarded && !o.expansion) return;
+  const hit=new Set(); o.wins.forEach(w=>w.positions.forEach(([r,row])=>hit.add(r+':'+row)));
+  o.grid.forEach((col,r)=>col.forEach((id,row)=>{ const k=e.kind(id); if((k==='scatter'&&o.fsAwarded)||(k==='bonus'&&o.bonus)) hit.add(r+':'+row); }));
+  if(hit.size){ reelEls.forEach((el,r)=>el.querySelectorAll('.cell').forEach((c,row)=>c.classList.add(hit.has(r+':'+row)?'win':'dim'))); drawLines(o.wins,true); }
+  const best=[...o.wins].sort((a,b)=>b.amount-a.amount)[0], name=id=>e.sym[id]?e.sym[id].name:id, parts=[];
+  if(best) parts.push(`Línea ${best.line+1}: <b>${best.count}× ${name(best.sym)}</b>${best.mult>1?` · <b style="color:var(--cyan)">x${best.mult}</b>`:''}${o.wins.length>1?` · +${o.wins.length-1} líneas`:''}`);
+  if(o.fsAwarded) parts.push(`<b>${o.sc} ${name(Object.keys(e.sym).find(k=>e.kind(k)==='scatter'))}</b> → <b>${o.fsAwarded} giros gratis</b>`);
+  if(o.bonus) parts.push(`<b>${o.bo} símbolos de rueda</b> → ¡rueda bonus!`);
+  $('#msg').innerHTML=parts.join(' · ')||'&nbsp;';
+  const x=o.total/bet;
+  if(o.fsAwarded||o.bonus){ AU.shimmer(); haptic([30,40,30]); } else if(o.wins.length) AU.win(x>=5?3:x>=1?2:x>0.4?1:0);
+  if(best&&best.mult>=4) AU.laser();
+  if(hit.size) await sleep(reduced?300:(x>=1||o.bonus||o.fsAwarded?1100:650));
+  if(o.expansion){ // símbolo expansivo: cubre los rodillos y paga en todas las líneas
+    const ex=o.expansion; drawLines([]); document.querySelectorAll('.cell').forEach(c=>c.classList.remove('win','dim'));
+    AU.riser(.8); await sleep(500);
+    for(const r of ex.reels){ const strip=reelEls[r].querySelector('.strip'); strip.innerHTML=[0,1,2].map(()=>cellHTML(ex.sym)).join(''); strip.querySelectorAll('.cell').forEach(c=>c.classList.add('expand')); AU.stop(r,5); haptic(20); await sleep(180); }
+    drawLines(Array.from({length:lines()},(_,i)=>({line:i})),true);
+    $('#msg').innerHTML=`<b>${name(ex.sym)}</b> se expande en ${ex.reels.length} rodillos y paga en las ${lines()} líneas: <b style="color:var(--gold)">+${fmt(ex.amount)}</b>`;
+    AU.fanfare(); coinShower(30); await sleep(1500);
+  }
+}
+async function doSpin(){
+  if(S.busy||!M()) return; if(S.nudge){ finishNudges(); return; }
+  if(isWays()) return doSpinWays();
+  AU.init(); const bet=totalBet(); if(bet>S.balance){ setAuto(false); updateControls(); return; }
+  S.busy=true; updateControls(); clearHighlights();
+  const held=(S.holdAvail&&S.held&&S.held.some(Boolean))?[...S.held]:null;
+  const round=E().play(bpl(),lines(),held); // ronda atómica: en producción la resuelve el servidor
+  S.holdAvail=false; S.held=null; renderReelButtons();
+  S.before=S.balance; setBalance(S.balance-bet);
+  $('#ledger').innerHTML=`Apuesta <b class="down">−${fmt(bet)}</b>`; $('#win').textContent='0'; $('#winx').textContent=''; $('#msg').innerHTML='&nbsp;';
+  AU.spin();
+  let shown=0; const winEl=$('#win');
+  const addWin=async amt=>{ if(!amt) return; const to=shown+amt; await animateNumber(winEl,shown,to,reduced?50:Math.min(1500,300+amt/bet*50),(v,k)=>{ if(Math.random()<.35) AU.coin(k); $('#winx').textContent='x'+(v/bet).toLocaleString('es-AR',{maximumFractionDigits:1}); }); shown=to; };
+  await spinReels(round.base,false,held);
+  reelEls.forEach(el=>el.classList.remove('held'));
+  await showWins(round.base,bet); await addWin(round.base.total);
+  if(round.wheel){ S.bonuses++; const seg=C().bonus.segments, w=round.wheel;
+    await spinWheel({title:'RUEDA BONUS',labels:seg.map(s=>'x'+s.multiplier),index:w.index,result:`x${w.mult} = ${fmt(w.amount)}`,auto:S.auto}); await addWin(w.amount); }
+  if(round.hold){ S.bonuses++; await playHoldWin(round.hold,bet,addWin); }
+  if(round.free.length){ S.bonuses++;
+    const cab=$('#cab'), c=C(), e=E(); AU.intense=true;
+    const ex=round.expanding;
+    await banner(`${round.base.fsAwarded} GIROS GRATIS`,ex?`Símbolo expansivo: ${e.sym[ex].name}`:(c.freeSpins.multiplier>1?`Todos los premios x${c.freeSpins.multiplier}`:'¡A girar!'),ex?art(ex):null);
+    cab.classList.add('fs'); const chip=$('#chipFs'); chip.classList.add('hot'); setBgMode('free');
+    let left=round.base.fsAwarded, fsWin=0;
+    for(const [i,f] of round.free.entries()){
+      left--; chip.textContent=`GRATIS ${i+1} · QUEDAN ${left}${ex?' · '+e.sym[ex].name.toUpperCase():''}`;
+      clearHighlights(); AU.spin(); await spinReels(f,true); await showWins(f,bet,ex); await addWin(f.total); fsWin+=f.total;
+      if(f.fsAwarded){ left+=f.fsAwarded; await banner(`+${f.fsAwarded} GIROS`,'¡Reactivación!'); }
+    }
+    cab.classList.remove('fs'); chip.classList.remove('hot'); chip.textContent='GIROS GRATIS'+(c.freeSpins.multiplier>1?' x'+c.freeSpins.multiplier:''); setBgMode('base'); AU.intense=false;
+    $('#msg').innerHTML=`Giros gratis: <b>${round.free.length}</b> jugados · ganaste <b>${fmt(fsWin)}</b>`;
+  }
+  if(round.capped) winEl.textContent=fmt(round.total);
+  S.after=S.before-bet+round.total; S.delta=round.total-bet; S.rounds++; S.bet+=bet; S.won+=round.total; S.best=Math.max(S.best,round.total);
+  if(round.capped||round.total/bet>=10) await bigWin(round.total,bet,round.capped);
+  else if(!round.total && !round.nudges) $('#msg').innerHTML=`Sin premio esta vez. Apuesta: ${fmt(bet)}.`;
+  setBalance(S.after,round.total>0); updateLedger();
+  S.busy=false;
+  if(round.nudges>0){ // AVANCES: el jugador baja rodillos y el motor evalúa el resultado
+    S.nudge={left:round.nudges,plan:Array(C().reels).fill(0),stops:round.base.stops}; AU.shimmer(); haptic([20,30,20]);
+    $('#msg').innerHTML=`¡<b>${round.nudges} AVANCE${round.nudges>1?'S':''}</b>! Tocá ▼ para bajar un rodillo una posición.`; renderReelButtons(); updateControls();
+    if(S.auto) setTimeout(finishNudges,600); return; }
+  if(round.holdOffered){ S.holdAvail=true; S.held=Array(C().reels).fill(false); AU.shimmer();
+    $('#msg').innerHTML='¡<b>RETENER</b> disponible! Elegí los rodillos que no van a girar en la próxima jugada.'; renderReelButtons(); }
+  updateControls();
+  if(S.auto){ if(totalBet()>S.balance){ setAuto(false); return; } setTimeout(()=>{ if(S.auto&&M()) doSpin(); },S.turbo?150:450); }
+}
+
+/* --- bonus de monedas --- */
+async function playHoldWin(hold,bet,addWin){
+  const c=C(), hw=c.holdWin, n=c.reels, rows=c.rows, coinArt=art(hw.coinSymbol);
+  await banner('BONUS DE MONEDAS',`${hw.respins} re-giros · cada moneda nueva los reinicia`);
+  AU.intense=true; setBgMode('free');
+  const wrap=$('#reelwrap'), old=wrap.innerHTML;
+  wrap.innerHTML=`<div class="featurebar"><span class="respins" id="resp">RE-GIROS ${Array.from({length:hw.respins},()=>'<i class="on"></i>').join('')}</span><span id="hwsum">0</span></div>
+    <div class="hw" id="hw" style="grid-template-columns:repeat(${n},var(--cw))">${Array.from({length:n*rows},(_,i)=>{ const r=i%n,row=Math.floor(i/n); return `<div class="hwc" id="hw${r}_${row}"></div>`; }).join('')}</div>`;
+  let sum=0;
+  const place=(cn,isNew)=>{ const el=$(`#hw${cn.reel}_${cn.row}`); el.classList.remove('spin'); el.innerHTML=coinArt+`<span class="cval${cn.label?' jp':''}">${cn.label||compact(cn.mult*bet)}</span>`; if(isNew){ el.classList.add('new'); AU.win(2); haptic(25); } sum+=cn.mult*bet; $('#hwsum').textContent=fmt(sum); };
+  const setLeft=k=>{ $('#resp').innerHTML='RE-GIROS '+Array.from({length:hw.respins},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join(''); };
+  fitCabinet(); hold.initial.forEach(cn=>place(cn,false)); await sleep(900);
+  for(const st of hold.steps){
+    const empties=[...document.querySelectorAll('.hwc')].filter(el=>!el.innerHTML); empties.forEach(el=>el.classList.add('spin')); AU.spin();
+    await sleep(reduced?100:750); empties.forEach(el=>el.classList.remove('spin'));
+    for(const cn of st.newCoins){ place(cn,true); await sleep(220); }
+    setLeft(st.left); if(st.newCoins.length) AU.laser(); await sleep(st.newCoins.length?650:450);
+  }
+  if(hold.grand){ await banner('¡GRAND!',`Pantalla llena: +x${hw.grandMultiplier} tu apuesta`); }
+  $('#msg').innerHTML=`Bonus de monedas: <b>${hold.initial.length+hold.steps.reduce((a,s)=>a+s.newCoins.length,0)} monedas</b>${hold.grand?' + GRAND':''} = <b style="color:var(--gold)">${fmt(hold.amount)}</b>`;
+  await addWin(hold.amount); await sleep(900);
+  wrap.innerHTML=old; reelEls=Array.from({length:n},(_,r)=>$('#reel'+r)); sizeMachine(); fitCabinet();
+  AU.intense=false; setBgMode('base');
+}
+
+/* =============== FORMAS + CASCADAS =============== */
+function renderCol(r,ids,instant,newCount=ids.length){
+  const col=$('#wcol'+r), H=col.clientHeight||parseFloat(getComputedStyle($('#reels')).getPropertyValue('--colh')), ch=H/ids.length;
+  col.innerHTML=ids.map((id,i)=>`<div class="wcell" data-i="${i}" style="height:${ch}px;top:${instant||i>=newCount?i*ch:(i-newCount)*ch-H*.4}px">${art(id)}</div>`).join('');
+  col._ids=ids;
+  if(!instant){ col.getBoundingClientRect(); col.querySelectorAll('.wcell').forEach((el,i)=>{ el.style.transitionDelay=(i<newCount?(newCount-1-i)*40:0)+'ms'; el.style.top=(i*ch)+'px'; }); }
+}
+function relayoutWays(){ for(let r=0;r<C().reels;r++){ const col=$('#wcol'+r); if(col&&col._ids) renderCol(r,col._ids,true); } }
+async function dropGrid(grid){ for(let r=0;r<grid.length;r++){ renderCol(r,grid[r],false); AU.stop(r,grid.length); await sleep(reduced?10:90); } await sleep(reduced?50:420); }
+async function tumble(prev,next,wins){
+  const remove=new Set(wins.flatMap(w=>w.positions.map(([r,i])=>r+':'+i)));
+  document.querySelectorAll('.wcell.win').forEach(el=>el.classList.add('pop')); AU.shimmer(); await sleep(reduced?50:330);
+  for(let r=0;r<next.length;r++){
+    const col=$('#wcol'+r), H=col.clientHeight, ch=H/next[r].length, keep=[];
+    [...col.children].forEach((el,i)=>{ if(remove.has(r+':'+i)) el.remove(); else keep.push(el); });
+    const k=next[r].length-keep.length;
+    keep.forEach((el,j)=>{ el.classList.remove('win','dim'); el.style.transitionDelay='0ms'; el.dataset.i=k+j; el.style.top=((k+j)*ch)+'px'; });
+    for(let j=k-1;j>=0;j--){ const el=document.createElement('div'); el.className='wcell'; el.style.height=ch+'px'; el.style.top=((j-k)*ch-20)+'px'; el.innerHTML=art(next[r][j]); col.prepend(el); }
+    col.getBoundingClientRect(); [...col.children].forEach((el,i)=>{ if(i<k){ el.style.transitionDelay=((k-1-i)*45)+'ms'; el.style.top=(i*ch)+'px'; } });
+    col._ids=next[r];
+  }
+  await sleep(reduced?50:480);
+}
+function markWays(wins){ const hit=new Set(wins.flatMap(w=>w.positions.map(([r,i])=>r+':'+i)));
+  for(let r=0;r<C().reels;r++) [...$('#wcol'+r).children].forEach((el,i)=>el.classList.add(hit.has(r+':'+i)?'win':'dim')); }
+async function playWaysSpin(sp,bet,addWin,fs){
+  const e=E(), name=id=>e.sym[id].name;
+  $('#waysCount').textContent=`${fmt(sp.ways)} FORMAS`; AU.spin();
+  await dropGrid(sp.cascades[0].grid);
+  if(sp.fsAwarded){ const sc=new Set(); sp.cascades[0].grid.forEach((col,r)=>col.forEach((id,i)=>{ if(e.kind(id)==='scatter') sc.add(r+':'+i); }));
+    for(let r=0;r<C().reels;r++) [...$('#wcol'+r).children].forEach((el,i)=>{ if(sc.has(r+':'+i)) el.classList.add('win'); }); AU.shimmer(); await sleep(900); document.querySelectorAll('.wcell').forEach(el=>el.classList.remove('win')); }
+  for(let i=0;i<sp.cascades.length-1;i++){
+    const cs=sp.cascades[i]; if(!cs.wins.length) break;
+    if(fs){ const m=$('#chipMult'); m.hidden=false; m.textContent='x'+cs.mult; m.classList.add('hot'); }
+    markWays(cs.wins); const best=[...cs.wins].sort((a,b)=>b.amount-a.amount)[0];
+    $('#msg').innerHTML=`${i?`Cascada ${i+1}: `:''}<b>${name(best.sym)}</b> en ${best.reels} rodillos · ${fmt(best.ways)} formas${cs.mult>1?` · <b style="color:var(--cyan)">x${cs.mult}</b>`:''}${cs.wins.length>1?` · +${cs.wins.length-1} símbolos`:''}`;
+    AU.win(Math.min(5,1+i)); haptic(15); await addWin(cs.total); await sleep(reduced?100:450);
+    await tumble(cs.grid,sp.cascades[i+1].grid,cs.wins);
+  }
+}
+async function doSpinWays(){
+  AU.init(); const bet=totalBet(); if(bet>S.balance){ setAuto(false); updateControls(); return; }
+  S.busy=true; updateControls(); clearHighlights(); $('#chipMult').hidden=true;
+  const round=E().play(bpl(),lines(),null);
+  S.before=S.balance; setBalance(S.balance-bet);
+  $('#ledger').innerHTML=`Apuesta <b class="down">−${fmt(bet)}</b>`; $('#win').textContent='0'; $('#winx').textContent=''; $('#msg').innerHTML='&nbsp;';
+  let shown=0; const winEl=$('#win');
+  const addWin=async amt=>{ if(!amt) return; const to=shown+amt; await animateNumber(winEl,shown,to,reduced?50:Math.min(1300,300+amt/bet*50),(v,k)=>{ if(Math.random()<.35) AU.coin(k); $('#winx').textContent='x'+(v/bet).toLocaleString('es-AR',{maximumFractionDigits:1}); }); shown=to; };
+  await playWaysSpin(round.base,bet,addWin,false);
+  if(round.free.length){ S.bonuses++; const cab=$('#cab'), chip=$('#chipFs'); AU.intense=true;
+    await banner(`${round.base.fsAwarded} GIROS GRATIS`,'El multiplicador sube con cada cascada'); cab.classList.add('fs'); chip.classList.add('hot'); setBgMode('free');
+    let left=round.base.fsAwarded, fsWin=0;
+    for(const [i,f] of round.free.entries()){ left--; chip.textContent=`GRATIS ${i+1} · QUEDAN ${left}`; await playWaysSpin(f,bet,addWin,true); fsWin+=f.total;
+      if(f.fsAwarded){ left+=f.fsAwarded; await banner(`+${f.fsAwarded} GIROS`,'¡Reactivación!'); } }
+    cab.classList.remove('fs'); chip.classList.remove('hot'); chip.textContent='GIROS GRATIS'; $('#chipMult').hidden=true; setBgMode('base'); AU.intense=false;
+    $('#msg').innerHTML=`Giros gratis: <b>${round.free.length}</b> jugados · ganaste <b>${fmt(fsWin)}</b>`; }
+  if(round.capped) winEl.textContent=fmt(round.total);
+  S.after=S.before-bet+round.total; S.delta=round.total-bet; S.rounds++; S.bet+=bet; S.won+=round.total; S.best=Math.max(S.best,round.total);
+  if(round.capped||round.total/bet>=10) await bigWin(round.total,bet,round.capped); else if(!round.total) $('#msg').innerHTML=`Sin premio esta vez. Apuesta: ${fmt(bet)}.`;
+  setBalance(S.after,round.total>0); updateLedger(); S.busy=false; updateControls();
+  if(S.auto){ if(totalBet()>S.balance){ setAuto(false); return; } setTimeout(()=>{ if(S.auto&&M()) doSpin(); },S.turbo?150:450); }
+}
+
+/* =============== OVERLAYS =============== */
+function banner(title,sub,symSvg){ return new Promise(res=>{ const o=document.createElement('div'); o.className='overlay'; o.innerHTML=`<div class="bigwin">${symSvg?`<div class="sym">${symSvg}</div>`:''}<div class="neon">${title}</div><p>${sub}</p></div>`;
+  document.body.appendChild(o); AU.riser(1); AU.shimmer(); haptic([40,60,40]); setTimeout(()=>{ o.remove(); res(); },reduced?400:(S.turbo?1000:(symSvg?2400:1700))); }); }
+const TIERS=[[10,'GRAN PREMIO'],[30,'MEGA PREMIO'],[100,'PREMIO ÉPICO'],[500,'PREMIO LEGENDARIO']];
+function bigWin(amount,bet,capped){
+  return new Promise(res=>{
+    const finalX=amount/bet, finalTier=TIERS.filter(t=>finalX>=t[0]).length-1;
+    const o=document.createElement('div'); o.className='overlay';
+    o.innerHTML=`<div class="bigwin"><div class="neon" id="bwT">${TIERS[0][1]}</div><div class="goldtxt goldnum" id="bw">0</div><p id="bwX">x0</p><button class="pill" id="bwok">COBRAR</button></div>`;
+    document.body.appendChild(o); $('.view').classList.add('shake'); setTimeout(()=>$('.view')?.classList.remove('shake'),500);
+    AU.riser(); setTimeout(()=>AU.fanfare(),300); coinShower(40); haptic([60,40,120]);
+    let tier=0; const el=o.querySelector('#bw'); const dur=reduced?60:(S.auto||S.turbo?1600:2200+finalTier*1100);
+    animateNumber(el,0,amount,dur,v=>{ const x=v/bet; o.querySelector('#bwX').textContent='x'+x.toLocaleString('es-AR',{maximumFractionDigits:1})+' tu apuesta';
+      if(Math.random()<.4) AU.coin(Math.min(1,x/finalX));
+      const t=TIERS.filter(tt=>x>=tt[0]).length-1; if(t>tier){ tier=t; const T=o.querySelector('#bwT'); T.textContent=TIERS[t][1]; T.classList.remove('up'); void T.offsetWidth; T.classList.add('up'); AU.fanfare(); coinShower(50+t*30); haptic(80); } })
+      .then(()=>{ if(capped){ o.querySelector('#bwT').textContent='PREMIO MÁXIMO'; o.querySelector('#bwX').textContent=`Tope de x${C().maxWinMultiplier} alcanzado`; } });
+    let closed=false; const close=()=>{ if(closed) return; if(el.textContent!==fmt(amount)){ el._skip=true; return; } closed=true; o.remove(); res(); };
+    o.querySelector('#bwok').onclick=close; setTimeout(()=>{ if(!closed){ el._skip=true; setTimeout(close,600);} },dur+(S.auto?900:3500));
+  });
+}
+function spinWheel({title,labels,index,result,auto}){
+  return new Promise(res=>{
+    const o=document.createElement('div'); o.className='overlay';
+    o.innerHTML=`<div class="wheelwrap"><div class="neon" style="font-size:24px">${title}</div><div class="wheelbox"><canvas width="720" height="720"></canvas><div class="pointer"></div></div><button class="pill" id="wgo">GIRAR RUEDA</button></div>`;
+    document.body.appendChild(o); AU.shimmer();
+    const cv=o.querySelector('canvas'), ctx=cv.getContext('2d'), n=labels.length, seg=2*Math.PI/n, cols=['#3a0b5c','#0b2a5a','#5a0a2a','#10203f','#2b0d4f','#063a3a'];
+    let lights=0;
+    const draw=rot=>{ ctx.clearRect(0,0,720,720); ctx.save(); ctx.translate(360,360);
+      ctx.beginPath(); ctx.arc(0,0,356,0,7); ctx.fillStyle='#1a0d00'; ctx.fill(); ctx.lineWidth=8; ctx.strokeStyle='#ffc94d'; ctx.stroke();
+      for(let i=0;i<24;i++){ const a=i/24*2*Math.PI; ctx.beginPath(); ctx.arc(Math.cos(a)*346,Math.sin(a)*346,7,0,7); ctx.fillStyle=(i+lights)%2?'#fff4c2':'#7a5a10'; ctx.shadowColor='#ffc94d'; ctx.shadowBlur=(i+lights)%2?14:0; ctx.fill(); }
+      ctx.shadowBlur=0; ctx.rotate(rot);
+      for(let i=0;i<n;i++){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,330,i*seg,(i+1)*seg); ctx.closePath(); ctx.fillStyle=cols[i%cols.length]; ctx.fill(); ctx.strokeStyle='#ffc94d'; ctx.lineWidth=3; ctx.stroke();
+        ctx.save(); ctx.rotate(i*seg+seg/2); ctx.textAlign='right'; const big=i>=n-3; ctx.fillStyle=big?'#ffc94d':'#fff'; ctx.font=`bold ${big?42:36}px "Chakra Petch", monospace`; ctx.fillText(labels[i],310,13); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0,0,62,0,7); const g=ctx.createRadialGradient(-15,-15,5,0,0,62); g.addColorStop(0,'#ffd1f3'); g.addColorStop(1,'#ff3dcb'); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=6; ctx.strokeStyle='#ffc94d'; ctx.stroke(); ctx.restore(); };
+    const target=-Math.PI/2-(index+.5)*seg+(Math.random()-.5)*seg*.6; let idleRot=0, spinning=false;
+    const idle=()=>{ if(spinning||!o.isConnected) return; idleRot+=.004; lights=Math.floor(performance.now()/300)%2; draw(idleRot); requestAnimationFrame(idle); }; idle();
+    const go=()=>{ if(spinning) return; spinning=true; o.querySelector('#wgo').disabled=true; AU.riser(1.2); haptic(30);
+      const start=idleRot, final=target-2*Math.PI*8, t0=performance.now(), D=reduced?100:(S.turbo?2600:4600); let last=-1;
+      const step=t=>{ const k=Math.min(1,(t-t0)/D), ease=1-Math.pow(1-k,4), rot=start+(final-start)*ease; lights=Math.floor(t/90)%2; draw(rot);
+        const s=Math.floor((((-rot-Math.PI/2)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/seg); if(s!==last){ last=s; AU.tick(); }
+        if(k<1) requestAnimationFrame(step); else { o.querySelector('#wgo').outerHTML=`<span class="goldtxt goldnum" style="font-size:30px">${result}</span>`; AU.fanfare(); coinShower(70); haptic([80,50,120]);
+          const blink=setInterval(()=>{ lights^=1; draw(rot); },160); setTimeout(()=>{ clearInterval(blink); o.remove(); res(); },S.turbo?1300:2200); } };
+      requestAnimationFrame(step); };
+    o.querySelector('#wgo').onclick=go; if(auto) setTimeout(go,700);
+  });
+}
+function showPaytable(){
+  const c=C(), e=E(), id=M(), ways=isWays(), regs=c.symbols.filter(s=>s.kind==='regular'&&c.pays[s.id]);
+  const counts=[...new Set(Object.values(c.pays).flatMap(p=>Object.keys(p).map(Number)))].sort((a,b)=>a-b);
+  const k=STATS[id]||{}, unit=ways?`fichas (1 ficha = apuesta ÷ ${c.ways.betMultiplier}) por forma`:`apuesta por línea (${compact(bpl())})`;
+  const W=c.bonus?c.bonus.segments:[], WW=W.reduce((a,s)=>a+s.weight,0), pct=(w,t)=>(100*w/t).toLocaleString('es-AR',{maximumFractionDigits:1})+' %';
+  const scat=c.symbols.find(s=>s.kind==='scatter');
+  const parts=[];
+  c.symbols.filter(s=>s.kind==='wild').forEach(w=>parts.push(`<p><b>${w.name}</b>: sustituye símbolos regulares${w.multiplier>1?` y multiplica x${w.multiplier} (varios se multiplican entre sí)`:''}.</p>`));
+  (c.groupPays||[]).forEach(g=>parts.push(`<p><b>${g.name}</b>: ${Object.entries(g.pays).map(([n,p])=>`${n}× ${p}`).join(' · ')}.</p>`));
+  if(ways) parts.push(`<p><b>Formas</b>: cada rodillo muestra de ${c.ways.minRows} a ${c.ways.maxRows} símbolos. Un símbolo paga si aparece en rodillos consecutivos desde la izquierda; las formas se multiplican (hasta 117.649). <b>Cascadas</b>: los ganadores desaparecen y caen símbolos nuevos de la misma tira.</p>`);
+  if(c.freeSpins&&scat) parts.push(`<p><b>${scat.name}</b>: ${Object.entries(c.freeSpins.awards).map(([n,v])=>`${n} → ${v} giros`).join(' · ')}${c.freeSpins.retrigger?`; durante los giros, ${Object.keys(c.freeSpins.retrigger)[0]} o más dan +${Object.values(c.freeSpins.retrigger)[0]}`:''}.${ways?' Se cuentan en la grilla inicial de cada giro. En los giros gratis el multiplicador sube +1 con cada cascada del giro.':''}${c.freeSpins.multiplier>1?` Premios x${c.freeSpins.multiplier}.`:''}</p>`);
+  if(c.freeSpins&&c.freeSpins.expanding){ const ex=c.freeSpins.expanding, tw=ex.reduce((a,x)=>a+x.weight,0); parts.push(`<p><b>Símbolo expansivo</b>: al empezar los giros gratis se elige uno (${ex.map(x=>`${e.sym[x.id].name} ${pct(x.weight,tw)}`).join(' · ')}). Si aparece en suficientes rodillos, los cubre enteros y paga en todas las líneas aunque no estén juntos.</p>`); }
+  if(c.bonus) parts.push(`<p><b>Rueda bonus</b> (${c.bonus.triggerCount} símbolos): ${W.map(s=>`x${s.multiplier} (${pct(s.weight,WW)})`).join(' · ')}.</p>`);
+  if(c.holdWin){ const h=c.holdWin, tw=h.values.reduce((a,v)=>a+v.weight,0); parts.push(`<p><b>Bonus de monedas</b>: ${h.triggerCount} o más monedas activan ${h.respins} re-giros. Las monedas quedan fijas; cada moneda nueva reinicia los re-giros. En cada re-giro, cada casilla libre tiene ${pct(h.landChancePer10000,10000)} de recibir una moneda. Valores: ${h.values.map(v=>`${v.label?v.label+' ':''}x${v.multiplier} (${pct(v.weight,tw)})`).join(' · ')}. <b>GRAND</b>: llenar las ${c.reels*c.rows} casillas suma x${h.grandMultiplier}.</p>`); }
+  if(c.holdNudge){ const h=c.holdNudge; parts.push(`<p><b>AVANCES</b>: tras una jugada sin premio, ${pct(h.nudgeChancePer1000,1000)} de recibir ${h.nudges.map(x=>x.count).join(', ')} avances para bajar rodillos de a una posición. <b>RETENER</b>: si no hubo avances, ${pct(h.holdChancePer1000,1000)} de poder retener rodillos en la próxima jugada (los retenidos no giran).</p>`); }
+  const o=document.createElement('div'); o.className='overlay';
+  o.innerHTML=`<div class="sheet" role="dialog" aria-label="Tabla de premios"><h3>TABLA DE PREMIOS · ${MI().name}</h3>
+    <p>Pagos en múltiplos de la ${unit}${ways?'':', de izquierda a derecha'}.</p>
+    <table>${regs.map(s=>`<tr><td class="sym">${art(s.id)}</td><td>${s.name}</td>${counts.map(n=>`<td class="n">${c.pays[s.id][n]?`${n}× ${c.pays[s.id][n]}`:''}</td>`).join('')}</tr>`).join('')}</table>
+    ${parts.join('')}
+    <p>Premio máximo por ronda: <b style="color:var(--gold)">x${c.maxWinMultiplier}</b> la apuesta total.</p>
+    <div class="kpis"><div><b>${k.rtp||'—'}</b>RTP simulado</div><div><b>${k.hit||'—'}</b>Rondas con premio</div><div><b>${k.bonus||'—'}</b>Algún bonus</div><div><b>${k.big||'—'}</b>Premio x100+</div></div>
+    ${c.holdNudge?'<p>El RTP de esta máquina supone usar bien los avances y la retención.</p>':''}
+    <button class="closebtn" id="ptc">Cerrar</button></div>`;
+  document.body.appendChild(o); o.querySelector('#ptc').onclick=()=>o.remove(); o.addEventListener('click',ev=>{ if(ev.target===o) o.remove(); });
+}
+
+/* =============== FONDO + LLUVIA DE MONEDAS =============== */
+const bg=$('#bg'), b=bg.getContext('2d'), fx=$('#fx'), f=fx.getContext('2d'); let stars=[], coins=[], bgMode='base', modeK=0;
+function resizeCanvases(){ const d=Math.min(devicePixelRatio||1,2); for(const [cv,cx] of [[bg,b],[fx,f]]){ cv.width=innerWidth*d; cv.height=innerHeight*d; cx.setTransform(d,0,0,d,0,0); } }
+resizeCanvases(); addEventListener('resize',resizeCanvases);
+for(let i=0;i<140;i++) stars.push({x:Math.random(),y:Math.random()*.75,z:.2+Math.random(),p:Math.random()});
+function setBgMode(m){ bgMode=m; }
+function coinShower(n){ if(reduced) return; for(let i=0;i<n;i++) coins.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*4,r:9+Math.random()*9,a:Math.random()*6,va:.1+Math.random()*.25}); }
+function frame(t){
+  const W=innerWidth,H=innerHeight,s=t/1000; modeK+=((bgMode==='free'?1:0)-modeK)*.03;
+  const g=b.createLinearGradient(0,0,0,H); g.addColorStop(0,modeK>.5?'#03203a':'#0a0f30'); g.addColorStop(.6,'#04040d'); g.addColorStop(1,'#16030e');
+  b.fillStyle=g; b.fillRect(0,0,W,H);
+  const halo=(x,y,r,c)=>{ const rg=b.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,c); rg.addColorStop(1,'transparent'); b.fillStyle=rg; b.fillRect(x-r,y-r,2*r,2*r); };
+  const R=Math.max(W,H);
+  halo(W*(.2+.06*Math.sin(s/3)),H*.15,R*.5,modeK>.5?'rgba(61,242,255,.3)':'rgba(176,77,255,.28)');
+  halo(W*(.85-.05*Math.cos(s/3)),H*.45,R*.4,'rgba(255,61,203,.18)');
+  halo(W*.5,H*1.05,R*.55,'rgba(255,170,40,.16)');
+  if(!reduced) for(const st of stars){ const tw=.3+.7*(.5+.5*Math.sin(s*2+st.p*20)); b.fillStyle=`rgba(255,255,255,${.6*tw*st.z})`; b.fillRect(((st.x+s*.004*st.z)%1)*W,st.y*H,st.z*1.6,st.z*1.6); }
+  const hz=H*.74; b.save(); b.beginPath(); b.rect(0,hz,W,H-hz); b.clip();
+  b.strokeStyle='rgba(255,201,77,.28)'; b.lineWidth=1;
+  for(let i=-14;i<=14;i++){ b.beginPath(); b.moveTo(W/2+i*8,hz); b.lineTo(W/2+i*W*.12,H); b.stroke(); }
+  const off=reduced?0:(s*.3)%1; for(let i=0;i<12;i++){ const z=(i+off)/12, y=hz+(H-hz)*z*z; b.globalAlpha=z; b.beginPath(); b.moveTo(0,y); b.lineTo(W,y); b.stroke(); } b.globalAlpha=1; b.restore();
+  f.clearRect(0,0,W,H); coins=coins.filter(c=>c.y<H+40);
+  for(const c of coins){ c.x+=c.vx; c.y+=c.vy; c.vy+=.12; c.a+=c.va; const sx=Math.abs(Math.cos(c.a));
+    f.save(); f.translate(c.x,c.y); f.scale(Math.max(.15,sx),1); const cg=f.createRadialGradient(-c.r*.3,-c.r*.3,1,0,0,c.r); cg.addColorStop(0,'#fff6cf'); cg.addColorStop(.5,'#ffc94d'); cg.addColorStop(1,'#a86a00');
+    f.fillStyle=cg; f.beginPath(); f.arc(0,0,c.r,0,7); f.fill(); f.strokeStyle='#7a4a00'; f.lineWidth=1.5; f.stroke(); f.fillStyle='rgba(122,74,0,.8)'; f.font=`900 ${c.r}px Bungee,Impact`; f.textAlign='center'; f.fillText('N',0,c.r*.36); f.restore(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* =============== RUTAS =============== */
+function route(){ if(S.busy) return; const h=location.hash.slice(1).replace(/-/g,'_'); if(CONFIGS[h]) renderMachine(h); else renderLobby(); }
+addEventListener('hashchange',route);
+const hint=document.createElement('div'); hint.className='audiohint'; hint.textContent='♫ Tocá la pantalla para activar la música'; document.body.appendChild(hint);
+addEventListener('pointerdown',()=>{ AU.init(); hint.remove(); },{once:true});
+document.fonts&&document.fonts.ready.then(()=>{ if(M()){ sizeMachine(); if(isWays()) relayoutWays(); fitCabinet(); } });
+route();

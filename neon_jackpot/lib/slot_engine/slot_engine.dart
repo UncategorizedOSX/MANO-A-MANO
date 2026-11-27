@@ -6,5 +6,7 @@ export 'model/slot_config.dart';
 export 'model/slot_symbol.dart';
 export 'model/spin_result.dart';
 export 'rng.dart';
+export 'seeded_rng.dart';
 export 'simulator.dart';
 export 'spin_engine.dart';
+export 'ways_engine.dart';

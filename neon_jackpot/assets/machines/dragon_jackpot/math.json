@@ -1,0 +1,425 @@
+{
+ "id": "dragon_jackpot",
+ "name": "DRAGON JACKPOT",
+ "version": 1,
+ "reels": 5,
+ "rows": 3,
+ "symbols": [
+  {
+   "id": "wild",
+   "name": "Fuego",
+   "kind": "wild"
+  },
+  {
+   "id": "egg",
+   "name": "Huevo de drag\u00f3n",
+   "kind": "scatter"
+  },
+  {
+   "id": "dragon",
+   "name": "Drag\u00f3n",
+   "kind": "regular"
+  },
+  {
+   "id": "phoenix",
+   "name": "F\u00e9nix",
+   "kind": "regular"
+  },
+  {
+   "id": "tiger",
+   "name": "Tigre",
+   "kind": "regular"
+  },
+  {
+   "id": "lantern",
+   "name": "Farol",
+   "kind": "regular"
+  },
+  {
+   "id": "ace",
+   "name": "A",
+   "kind": "regular"
+  },
+  {
+   "id": "king",
+   "name": "K",
+   "kind": "regular"
+  },
+  {
+   "id": "queen",
+   "name": "Q",
+   "kind": "regular"
+  },
+  {
+   "id": "jack",
+   "name": "J",
+   "kind": "regular"
+  },
+  {
+   "id": "ten",
+   "name": "10",
+   "kind": "regular"
+  }
+ ],
+ "baseReelCounts": [
+  {
+   "ten": 7,
+   "jack": 7,
+   "queen": 6,
+   "king": 6,
+   "ace": 5,
+   "lantern": 4,
+   "tiger": 3,
+   "phoenix": 2,
+   "dragon": 1,
+   "egg": 1
+  },
+  {
+   "ten": 7,
+   "jack": 7,
+   "queen": 6,
+   "king": 6,
+   "ace": 5,
+   "lantern": 4,
+   "tiger": 3,
+   "phoenix": 2,
+   "dragon": 1,
+   "wild": 1,
+   "egg": 2
+  },
+  {
+   "ten": 7,
+   "jack": 7,
+   "queen": 6,
+   "king": 6,
+   "ace": 5,
+   "lantern": 4,
+   "tiger": 3,
+   "phoenix": 2,
+   "dragon": 1,
+   "wild": 1,
+   "egg": 2
+  },
+  {
+   "ten": 7,
+   "jack": 7,
+   "queen": 6,
+   "king": 6,
+   "ace": 5,
+   "lantern": 4,
+   "tiger": 3,
+   "phoenix": 2,
+   "dragon": 1,
+   "wild": 1,
+   "egg": 2
+  },
+  {
+   "ten": 7,
+   "jack": 7,
+   "queen": 6,
+   "king": 6,
+   "ace": 5,
+   "lantern": 4,
+   "tiger": 3,
+   "phoenix": 2,
+   "dragon": 1,
+   "egg": 1
+  }
+ ],
+ "paylines": [
+  [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   2,
+   2
+  ],
+  [
+   2,
+   2,
+   1,
+   0,
+   0
+  ],
+  [
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   2,
+   2,
+   2,
+   1
+  ],
+  [
+   1,
+   0,
+   1,
+   2,
+   1
+  ],
+  [
+   1,
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  [
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   2,
+   1,
+   1
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   1,
+   1,
+   2
+  ],
+  [
+   0,
+   2,
+   0,
+   2,
+   0
+  ],
+  [
+   2,
+   0,
+   2,
+   0,
+   2
+  ],
+  [
+   1,
+   0,
+   2,
+   0,
+   1
+  ],
+  [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  [
+   1,
+   2,
+   1,
+   2,
+   1
+  ],
+  [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   0,
+   2,
+   2
+  ],
+  [
+   0,
+   2,
+   2,
+   2,
+   0
+  ]
+ ],
+ "pays": {
+  "dragon": {
+   "2": 10,
+   "3": 100,
+   "4": 1000,
+   "5": 5000
+  },
+  "phoenix": {
+   "2": 5,
+   "3": 40,
+   "4": 400,
+   "5": 2000
+  },
+  "tiger": {
+   "2": 5,
+   "3": 30,
+   "4": 100,
+   "5": 750
+  },
+  "lantern": {
+   "3": 30,
+   "4": 100,
+   "5": 750
+  },
+  "ace": {
+   "3": 5,
+   "4": 40,
+   "5": 150
+  },
+  "king": {
+   "3": 5,
+   "4": 40,
+   "5": 150
+  },
+  "queen": {
+   "3": 5,
+   "4": 25,
+   "5": 100
+  },
+  "jack": {
+   "3": 5,
+   "4": 25,
+   "5": 100
+  },
+  "ten": {
+   "3": 5,
+   "4": 25,
+   "5": 100
+  }
+ },
+ "scatterPays": {
+  "3": 2,
+  "4": 20,
+  "5": 200
+ },
+ "freeSpins": {
+  "awards": {
+   "3": 10,
+   "4": 10,
+   "5": 10
+  },
+  "retrigger": {
+   "3": 10,
+   "4": 10,
+   "5": 10
+  },
+  "multiplier": 1,
+  "maxSpins": 100,
+  "expanding": [
+   {
+    "id": "dragon",
+    "weight": 5
+   },
+   {
+    "id": "phoenix",
+    "weight": 8
+   },
+   {
+    "id": "tiger",
+    "weight": 12
+   },
+   {
+    "id": "lantern",
+    "weight": 12
+   },
+   {
+    "id": "ace",
+    "weight": 13
+   },
+   {
+    "id": "king",
+    "weight": 13
+   },
+   {
+    "id": "queen",
+    "weight": 12
+   },
+   {
+    "id": "jack",
+    "weight": 12
+   },
+   {
+    "id": "ten",
+    "weight": 13
+   }
+  ]
+ },
+ "maxWinMultiplier": 1000,
+ "betPerLineLevels": [
+  400,
+  1000,
+  2000,
+  4000,
+  10000,
+  20000,
+  40000,
+  80000
+ ],
+ "defaultLines": 25
+}

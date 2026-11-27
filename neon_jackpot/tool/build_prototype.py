@@ -1,24 +1,33 @@
-# Arma docs/prototype/neon_jackpot_prototype.html con la matemática real
-# (assets/machines/*/math.json) y las estadísticas de docs/sim_*.txt.
+# Arma docs/prototype/neon_jackpot_prototype.html a partir de docs/prototype/src/:
+# motor Dart compilado a JS + matemática real (assets/machines/*/math.json) +
+# estadísticas de docs/sim_*.txt + estilos, arte, audio y app.
+#   dart compile js -O2 -o docs/prototype/src/engine.js tool/js/engine_bridge.dart
 #   python3 tool/build_prototype.py
-import json, re, glob, os
-machines = ["neon_seven", "triple_nova"]
+import json, re
+SRC = "docs/prototype/src/"
+machines = ["neon_seven", "galaxy_coins", "cosmic_cascade", "dragon_jackpot", "triple_nova", "star_fruits"]
 configs = {m: json.load(open(f"assets/machines/{m}/math.json")) for m in machines}
-def every(line):
-    m = re.search(r"1 cada ([\d.]+)", line); return float(m.group(1)) if m else None
+def every(text, label):
+    m = re.search(label + r" \.+ 1 cada ([\d.]+)", text); return float(m.group(1)) if m else None
 stats = {}
 for m in machines:
     txt = open(f"docs/sim_{m}.txt").read()
-    rtp = re.search(r"RTP total \.+ ([\d.]+) %", txt).group(1)
-    hit = re.search(r"Frecuencia de acierto\s+([\d.]+) %", txt).group(1)
-    fs = every(re.search(r"Giros gratis \.+ (.*)", txt).group(1))
-    wh = every(re.search(r"Rueda bonus \.+ (.*)", txt).group(1))
-    rate = sum(1 / x for x in (fs, wh) if x)
-    big = sum(1 / every(l) for l in txt.splitlines() if ("x100 –" in l or "x500 –" in l) and every(l))
     es = lambda v: v.replace(".", ",")
-    stats[m] = {"rtp": es(f"{float(rtp):.1f} %"), "hit": es(f"{float(hit):.1f} %"),
-                "bonus": f"1 / {round(1 / rate)}", "big": f"1 / {round(1 / big)}"}
-src = open("docs/prototype/src/prototype.html").read()
-out = src.replace("__CONFIGS__", json.dumps(configs, separators=(",", ":"))).replace("__STATS__", json.dumps(stats, ensure_ascii=False))
+    rtp = float(re.search(r"RTP total \.+ ([\d.]+) %", txt).group(1))
+    hit = float(re.search(r"Frecuencia de acierto\s+([\d.]+) %", txt).group(1))
+    rate = sum(1 / x for x in (every(txt, "Giros gratis"), every(txt, "Rueda bonus"), every(txt, "Bonus monedas"), every(txt, "Avances ofrecidos"), every(txt, "Retener ofrecido")) if x)
+    big = sum(1 / float(x) for x in re.findall(r"x(?:100|500) – x\d+\s+[\d.]+ %\s+1 cada ([\d.]+)", txt))
+    stats[m] = {"rtp": es(f"{rtp:.1f} %"), "hit": es(f"{hit:.1f} %"),
+                "bonus": f"1 / {round(1 / rate)}" if rate else "—", "big": f"1 / {round(1 / big)}" if big else "—"}
+rd = lambda f: open(SRC + f).read()
+out = (rd("shell.html")
+       .replace("/*__CSS__*/", rd("style.css"))
+       .replace("<!--__DEFS__-->", rd("defs.svg"))
+       .replace("/*__ENGINE__*/", rd("engine.js"))
+       .replace("/*__CONFIGS__*/", json.dumps(configs, separators=(",", ":")))
+       .replace("/*__STATS__*/", json.dumps(stats, ensure_ascii=False))
+       .replace("/*__ART__*/", rd("art_base.js") + "\n" + rd("art_new.js"))
+       .replace("/*__AUDIO__*/", rd("audio.js"))
+       .replace("/*__APP__*/", rd("app.js")))
 open("docs/prototype/neon_jackpot_prototype.html", "w").write(out)
-print(json.dumps(stats, ensure_ascii=False))
+print(json.dumps(stats, ensure_ascii=False), f"{len(out)//1024} KB")

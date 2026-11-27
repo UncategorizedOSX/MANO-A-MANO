@@ -1,0 +1,371 @@
+{
+ "id": "galaxy_coins",
+ "name": "GALAXY COINS",
+ "version": 1,
+ "reels": 5,
+ "rows": 3,
+ "symbols": [
+  {
+   "id": "wild",
+   "name": "Wild",
+   "kind": "wild"
+  },
+  {
+   "id": "coin",
+   "name": "Moneda gal\u00e1ctica",
+   "kind": "coin"
+  },
+  {
+   "id": "planet",
+   "name": "Planeta",
+   "kind": "regular"
+  },
+  {
+   "id": "rocket",
+   "name": "Cohete",
+   "kind": "regular"
+  },
+  {
+   "id": "ufo",
+   "name": "Platillo",
+   "kind": "regular"
+  },
+  {
+   "id": "comet",
+   "name": "Cometa",
+   "kind": "regular"
+  },
+  {
+   "id": "star",
+   "name": "Estrella",
+   "kind": "regular"
+  },
+  {
+   "id": "moon",
+   "name": "Luna",
+   "kind": "regular"
+  }
+ ],
+ "stacks": {
+  "coin": 2
+ },
+ "baseReelCounts": [
+  {
+   "moon": 8,
+   "star": 8,
+   "comet": 7,
+   "ufo": 6,
+   "rocket": 4,
+   "planet": 3,
+   "coin": 4
+  },
+  {
+   "moon": 8,
+   "star": 8,
+   "comet": 7,
+   "ufo": 6,
+   "rocket": 4,
+   "planet": 3,
+   "wild": 2,
+   "coin": 4
+  },
+  {
+   "moon": 8,
+   "star": 8,
+   "comet": 7,
+   "ufo": 6,
+   "rocket": 4,
+   "planet": 3,
+   "wild": 2,
+   "coin": 4
+  },
+  {
+   "moon": 8,
+   "star": 8,
+   "comet": 7,
+   "ufo": 6,
+   "rocket": 4,
+   "planet": 3,
+   "wild": 2,
+   "coin": 4
+  },
+  {
+   "moon": 8,
+   "star": 8,
+   "comet": 7,
+   "ufo": 6,
+   "rocket": 4,
+   "planet": 3,
+   "coin": 4
+  }
+ ],
+ "paylines": [
+  [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   2,
+   2
+  ],
+  [
+   2,
+   2,
+   1,
+   0,
+   0
+  ],
+  [
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   2,
+   2,
+   2,
+   1
+  ],
+  [
+   1,
+   0,
+   1,
+   2,
+   1
+  ],
+  [
+   1,
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  [
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   2,
+   1,
+   1
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   1,
+   1,
+   2
+  ],
+  [
+   0,
+   2,
+   0,
+   2,
+   0
+  ],
+  [
+   2,
+   0,
+   2,
+   0,
+   2
+  ],
+  [
+   1,
+   0,
+   2,
+   0,
+   1
+  ],
+  [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  [
+   1,
+   2,
+   1,
+   2,
+   1
+  ],
+  [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   0,
+   2,
+   2
+  ],
+  [
+   0,
+   2,
+   2,
+   2,
+   0
+  ]
+ ],
+ "pays": {
+  "planet": {
+   "3": 40,
+   "4": 120,
+   "5": 400
+  },
+  "rocket": {
+   "3": 25,
+   "4": 75,
+   "5": 250
+  },
+  "ufo": {
+   "3": 15,
+   "4": 45,
+   "5": 150
+  },
+  "comet": {
+   "3": 8,
+   "4": 24,
+   "5": 75
+  },
+  "star": {
+   "3": 4,
+   "4": 15,
+   "5": 45
+  },
+  "moon": {
+   "3": 4,
+   "4": 12,
+   "5": 40
+  }
+ },
+ "holdWin": {
+  "coinSymbol": "coin",
+  "triggerCount": 6,
+  "respins": 3,
+  "landChancePer10000": 720,
+  "grandMultiplier": 1000,
+  "values": [
+   {
+    "multiplier": 1,
+    "weight": 300
+   },
+   {
+    "multiplier": 2,
+    "weight": 250
+   },
+   {
+    "multiplier": 3,
+    "weight": 150
+   },
+   {
+    "multiplier": 5,
+    "weight": 100
+   },
+   {
+    "multiplier": 8,
+    "weight": 60
+   },
+   {
+    "multiplier": 10,
+    "weight": 40
+   },
+   {
+    "multiplier": 20,
+    "weight": 30,
+    "label": "MINI"
+   },
+   {
+    "multiplier": 50,
+    "weight": 12,
+    "label": "MINOR"
+   },
+   {
+    "multiplier": 200,
+    "weight": 3,
+    "label": "MAJOR"
+   }
+  ]
+ },
+ "maxWinMultiplier": 1000,
+ "betPerLineLevels": [
+  400,
+  1000,
+  2000,
+  4000,
+  10000,
+  20000,
+  40000,
+  80000
+ ],
+ "defaultLines": 25
+}

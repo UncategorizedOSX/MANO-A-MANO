@@ -65,6 +65,10 @@ flutter:
   assets:
     - assets/machines/neon_seven/
     - assets/machines/triple_nova/
+    - assets/machines/star_fruits/
+    - assets/machines/dragon_jackpot/
+    - assets/machines/galaxy_coins/
+    - assets/machines/cosmic_cascade/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

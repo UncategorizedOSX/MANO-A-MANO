@@ -79,7 +79,7 @@ void main() {
     expect(report.rtp, inInclusiveRange(1.00, 1.20));
     expect(report.hitFrequency, greaterThan(0.50));
     expect(report.rounds / report.freeSpinTriggers, lessThan(90));
-    expect(report.rounds / report.wheelTriggers, lessThan(110));
+    expect(report.rounds / report.bonusTriggers, lessThan(110));
   });
 
   group('TRIPLE NOVA (clásica de 3 rodillos)', () {
@@ -108,7 +108,97 @@ void main() {
     test('simulación dentro del rango de diseño', () {
       final r = Simulator.run(nova, rounds: 300000, seed: 3);
       expect(r.rtp, inInclusiveRange(1.00, 1.20));
-      expect(r.rounds / r.wheelTriggers, lessThan(90));
+      expect(r.rounds / r.bonusTriggers, lessThan(90));
+    });
+  });
+
+  group('mecánicas nuevas', () {
+    test('STAR FRUITS: avances bajan el rodillo y respetan el máximo otorgado', () {
+      final c = _load('star_fruits');
+      final e = SpinEngine(c);
+      final rng = SeededSlotRng(11);
+      RoundResult r;
+      do {
+        r = e.playRound(betPerLine: c.betPerLineLevels.first, lines: 5, rng: rng);
+      } while (r.nudgesAwarded == 0);
+      expect(r.totalWin, 0, reason: 'los avances sólo se dan tras una jugada sin premio');
+      final n = c.baseStrips[0].length;
+      final after = e.applyNudges(r, [1, 0, 0]);
+      expect(after.base.stops[0], (r.base.stops[0] - 1) % n);
+      expect(() => e.applyNudges(r, [r.nudgesAwarded + 1, 0, 0]), throwsArgumentError);
+    });
+
+    test('STAR FRUITS: los rodillos retenidos no cambian', () {
+      final c = _load('star_fruits');
+      final e = SpinEngine(c);
+      final r = e.playRound(
+        betPerLine: c.betPerLineLevels.first,
+        lines: 5,
+        rng: SeededSlotRng(2),
+        held: [true, false, true],
+        heldStops: [5, 0, 9],
+      );
+      expect(r.base.stops[0], 5);
+      expect(r.base.stops[2], 9);
+    });
+
+    test('DRAGON: el símbolo expansivo paga en todas las líneas', () {
+      final c = _load('dragon_jackpot');
+      final e = SpinEngine(c);
+      final st = c.freeStrips;
+      final stops = [
+        stopWith(st[0], 'dragon', 0),
+        stopWith(st[1], 'ten', 1),
+        stopWith(st[2], 'dragon', 2),
+        stopWith(st[3], 'jack', 1),
+        stopWith(st[4], 'queen', 1),
+      ];
+      final o = e.evaluate(mode: SpinMode.free, stops: stops, betPerLine: 10, lines: 25, expandingSymbol: 'dragon');
+      final reels = o.expansion!.reels.length;
+      expect(o.expansion!.amount, c.pays['dragon']![reels]! * 10 * 25);
+    });
+
+    test('GALAXY COINS: los re-giros se reinician con cada moneda nueva', () {
+      final c = _load('galaxy_coins');
+      final e = SpinEngine(c);
+      final rng = SeededSlotRng(4);
+      var checked = 0;
+      for (var i = 0; i < 20000 && checked < 20; i++) {
+        final r = e.playRound(betPerLine: c.betPerLineLevels.first, lines: 25, rng: rng);
+        final h = r.holdWin;
+        if (h == null) continue;
+        checked++;
+        expect(h.initial.length, greaterThanOrEqualTo(6));
+        for (final s in h.steps) {
+          if (s.newCoins.isNotEmpty && !h.grand) expect(s.respinsLeft, c.holdWin!.respins);
+        }
+        final sum = h.allCoins.fold(0, (a, x) => a + x.multiplier) + (h.grand ? c.holdWin!.grandMultiplier : 0);
+        expect(h.amount, sum * r.totalBet);
+      }
+      expect(checked, 20);
+    });
+
+    test('COSMIC CASCADE: cada cascada es coherente con la anterior', () {
+      final c = _load('cosmic_cascade');
+      final e = WaysEngine(c);
+      final rng = SeededSlotRng(8);
+      for (var i = 0; i < 2000; i++) {
+        final r = e.playRound(coin: c.betPerLineLevels.first, rng: rng);
+        for (final sp in [r.base, ...r.freeSpins]) {
+          for (var k = 0; k < sp.cascades.length; k++) {
+            final cs = sp.cascades[k];
+            for (var reel = 0; reel < c.reels; reel++) {
+              expect(cs.grid[reel].length, sp.heights[reel]);
+            }
+            if (k < sp.cascades.length - 1) expect(cs.wins, isNotEmpty);
+          }
+          expect(sp.cascades.last.wins.isEmpty || r.capped, isTrue);
+        }
+        expect(r.totalWin, lessThanOrEqualTo(r.totalBet * c.maxWinMultiplier));
+      }
     });
   });
 }
+
+SlotConfig _load(String id) =>
+    SlotConfig.fromJson(jsonDecode(File('assets/machines/$id/math.json').readAsStringSync()) as Map<String, dynamic>);

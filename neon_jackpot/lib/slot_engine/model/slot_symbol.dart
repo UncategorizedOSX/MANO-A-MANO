@@ -1,5 +1,5 @@
 /// Tipos de símbolo que entiende el motor.
-enum SymbolKind { regular, wild, scatter, bonus }
+enum SymbolKind { regular, wild, scatter, bonus, coin }
 
 /// Símbolo matemático (sin información visual: el arte vive en la capa de
 /// presentación de cada máquina y se asocia por [id]).
@@ -24,4 +24,5 @@ class SlotSymbol {
   bool get isWild => kind == SymbolKind.wild;
   bool get isScatter => kind == SymbolKind.scatter;
   bool get isBonus => kind == SymbolKind.bonus;
+  bool get isCoin => kind == SymbolKind.coin;
 }

@@ -27,6 +27,16 @@ abstract final class MachineCatalog {
       badge: 'CLÁSICA',
     ),
     MachineInfo(
+      id: 'star_fruits',
+      name: 'STAR FRUITS',
+      tagline: 'Frutas de bar con retener y avances',
+      colors: [Color(0xFF04210C), Color(0xFF7DFF9B), Color(0xFFFFC94D)],
+      glyph: '♣',
+      features: ['3×3 · 5 líneas', 'Retener', 'Avances'],
+      lines: 5,
+      badge: 'DE BAR',
+    ),
+    MachineInfo(
       id: 'pharaoh_gold',
       name: 'PHARAOH GOLD',
       tagline: 'Tesoros del desierto dorado',
@@ -69,8 +79,8 @@ abstract final class MachineCatalog {
       tagline: 'El fuego del dragón guarda x1000',
       colors: [Color(0xFF1C0303), Color(0xFFFF6A1F), Color(0xFFFFC94D)],
       glyph: '龍',
-      features: ['Wilds de fuego', 'Giros gratis', 'Jackpot x1000'],
-      lines: 20,
+      features: ['Símbolo expansivo', 'Giros gratis con reactivación', 'Alta volatilidad'],
+      lines: 25,
       badge: 'x1000',
     ),
     MachineInfo(
@@ -79,7 +89,7 @@ abstract final class MachineCatalog {
       tagline: 'Monedas que se fijan y re-giran',
       colors: [Color(0xFF06031C), Color(0xFF9D7BFF), Color(0xFFFFC94D)],
       glyph: '◎',
-      features: ['Fijar y re-girar', 'Monedas con premio', 'Pantalla llena x1000'],
+      features: ['6 monedas = bonus', '3 re-giros que se reinician', 'Mini · Minor · Major · Grand'],
       lines: 25,
     ),
     MachineInfo(
@@ -88,7 +98,7 @@ abstract final class MachineCatalog {
       tagline: 'Las gemas caen y los multiplicadores crecen',
       colors: [Color(0xFF020F1F), Color(0xFF3DFFB4), Color(0xFFB04DFF)],
       glyph: '❖',
-      features: ['Cascadas', 'Multiplicador creciente', 'Giros gratis'],
+      features: ['Hasta 117.649 formas', 'Cascadas', 'Multiplicador creciente en giros gratis'],
       lines: 0,
     ),
   ];

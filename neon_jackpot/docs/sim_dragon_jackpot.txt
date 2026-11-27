@@ -1,0 +1,19 @@
+=== DRAGON JACKPOT (v1) — 2000000 rondas, 25 líneas ===
+RTP total ............ 107.90 %  (±1.43 % IC95)
+  juego base ......... 42.03 %
+  giros gratis ....... 65.96 %
+  rueda bonus ........ 0.00 %
+  (ajuste por tope) .. -0.09 %
+Frecuencia de acierto  41.61 %
+Giros gratis ......... 1 cada 93.0 rondas (promedio 11.2 giros)
+Rueda bonus .......... nunca
+Premio máximo visto .. x1000.0  (rondas con tope x1000: 9)
+Distribución de premios (sobre apuesta total):
+  sin premio         58.39 %   1 cada 1.7 rondas
+  < x1               28.15 %   1 cada 3.6 rondas
+  x1 – x2             7.96 %   1 cada 12.6 rondas
+  x2 – x10            4.36 %   1 cada 22.9 rondas
+  x10 – x100          0.94 %   1 cada 106.6 rondas
+  x100 – x500         0.20 %   1 cada 500.9 rondas
+  x500 – x1000        0.00 %   1 cada 25000.0 rondas
+(9547 ms, semilla 20261127)

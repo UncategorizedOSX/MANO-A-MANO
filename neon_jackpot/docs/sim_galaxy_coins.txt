@@ -1,0 +1,19 @@
+=== GALAXY COINS (v1) — 2000000 rondas, 25 líneas ===
+RTP total ............ 110.81 %  (±1.74 % IC95)
+  juego base ......... 53.54 %
+  giros gratis ....... 0.00 %
+  bonus monedas ...... 58.19 %
+  (ajuste por tope) .. -0.92 %
+Frecuencia de acierto  56.85 %
+Giros gratis ......... nunca (promedio 0.0 giros)
+Bonus monedas ........ 1 cada 98.3 rondas
+Premio máximo visto .. x1000.0  (rondas con tope x1000: 242)
+Distribución de premios (sobre apuesta total):
+  sin premio         43.15 %   1 cada 2.3 rondas
+  < x1               39.59 %   1 cada 2.5 rondas
+  x1 – x2            10.63 %   1 cada 9.4 rondas
+  x2 – x10            5.51 %   1 cada 18.2 rondas
+  x10 – x100          1.06 %   1 cada 94.2 rondas
+  x100 – x500         0.05 %   1 cada 2083.3 rondas
+  x500 – x1000        0.01 %   1 cada 8264.5 rondas
+(9482 ms, semilla 20261127)
