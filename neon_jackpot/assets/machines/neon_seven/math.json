@@ -1,0 +1,413 @@
+{
+ "id": "neon_seven",
+ "name": "NEON SEVEN",
+ "version": 1,
+ "reels": 5,
+ "rows": 3,
+ "symbols": [
+  {
+   "id": "wild",
+   "name": "Neon Wild",
+   "kind": "wild"
+  },
+  {
+   "id": "seven",
+   "name": "Siete Ne\u00f3n",
+   "kind": "regular"
+  },
+  {
+   "id": "diamond",
+   "name": "Diamante",
+   "kind": "regular"
+  },
+  {
+   "id": "bell",
+   "name": "Campana",
+   "kind": "regular"
+  },
+  {
+   "id": "bar",
+   "name": "BAR",
+   "kind": "regular"
+  },
+  {
+   "id": "cherry",
+   "name": "Cerezas",
+   "kind": "regular"
+  },
+  {
+   "id": "lemon",
+   "name": "Lim\u00f3n",
+   "kind": "regular"
+  },
+  {
+   "id": "scatter",
+   "name": "Estrella",
+   "kind": "scatter"
+  },
+  {
+   "id": "bonus",
+   "name": "Ficha Bonus",
+   "kind": "bonus"
+  }
+ ],
+ "baseReelCounts": [
+  {
+   "lemon": 9,
+   "cherry": 8,
+   "bar": 7,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "scatter": 1,
+   "bonus": 3
+  },
+  {
+   "lemon": 8,
+   "cherry": 8,
+   "bar": 6,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "wild": 2,
+   "scatter": 2
+  },
+  {
+   "lemon": 8,
+   "cherry": 7,
+   "bar": 6,
+   "bell": 5,
+   "diamond": 4,
+   "seven": 3,
+   "wild": 2,
+   "scatter": 1,
+   "bonus": 3
+  },
+  {
+   "lemon": 8,
+   "cherry": 8,
+   "bar": 6,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "wild": 2,
+   "scatter": 2
+  },
+  {
+   "lemon": 9,
+   "cherry": 8,
+   "bar": 7,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "scatter": 1,
+   "bonus": 3
+  }
+ ],
+ "freeReelCounts": [
+  {
+   "lemon": 8,
+   "cherry": 8,
+   "bar": 7,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "scatter": 1
+  },
+  {
+   "lemon": 7,
+   "cherry": 7,
+   "bar": 6,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "wild": 3,
+   "scatter": 2
+  },
+  {
+   "lemon": 7,
+   "cherry": 7,
+   "bar": 6,
+   "bell": 5,
+   "diamond": 4,
+   "seven": 3,
+   "wild": 3,
+   "scatter": 1
+  },
+  {
+   "lemon": 7,
+   "cherry": 7,
+   "bar": 6,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "wild": 3,
+   "scatter": 2
+  },
+  {
+   "lemon": 8,
+   "cherry": 8,
+   "bar": 7,
+   "bell": 6,
+   "diamond": 4,
+   "seven": 3,
+   "scatter": 1
+  }
+ ],
+ "paylines": [
+  [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   2,
+   2
+  ],
+  [
+   2,
+   2,
+   1,
+   0,
+   0
+  ],
+  [
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   2,
+   2,
+   2,
+   1
+  ],
+  [
+   1,
+   0,
+   1,
+   2,
+   1
+  ],
+  [
+   1,
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  [
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   2,
+   1,
+   1
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   1,
+   1,
+   2
+  ],
+  [
+   0,
+   2,
+   0,
+   2,
+   0
+  ],
+  [
+   2,
+   0,
+   2,
+   0,
+   2
+  ],
+  [
+   1,
+   0,
+   2,
+   0,
+   1
+  ]
+ ],
+ "pays": {
+  "wild": {
+   "3": 25,
+   "4": 100,
+   "5": 500
+  },
+  "seven": {
+   "3": 25,
+   "4": 100,
+   "5": 500
+  },
+  "diamond": {
+   "3": 15,
+   "4": 50,
+   "5": 200
+  },
+  "bell": {
+   "3": 10,
+   "4": 30,
+   "5": 100
+  },
+  "bar": {
+   "3": 6,
+   "4": 20,
+   "5": 80
+  },
+  "cherry": {
+   "3": 3,
+   "4": 10,
+   "5": 40
+  },
+  "lemon": {
+   "3": 2,
+   "4": 8,
+   "5": 30
+  }
+ },
+ "scatterPays": {
+  "3": 2,
+  "4": 10,
+  "5": 50
+ },
+ "wildLineMultiplier": 2,
+ "freeSpins": {
+  "awards": {
+   "3": 8,
+   "4": 12,
+   "5": 20
+  },
+  "multiplier": 2,
+  "maxSpins": 100
+ },
+ "bonus": {
+  "type": "wheel",
+  "triggerCount": 3,
+  "segments": [
+   {
+    "multiplier": 3,
+    "weight": 339
+   },
+   {
+    "multiplier": 5,
+    "weight": 260
+   },
+   {
+    "multiplier": 8,
+    "weight": 180
+   },
+   {
+    "multiplier": 10,
+    "weight": 110
+   },
+   {
+    "multiplier": 15,
+    "weight": 50
+   },
+   {
+    "multiplier": 25,
+    "weight": 30
+   },
+   {
+    "multiplier": 50,
+    "weight": 15
+   },
+   {
+    "multiplier": 100,
+    "weight": 9
+   },
+   {
+    "multiplier": 250,
+    "weight": 4
+   },
+   {
+    "multiplier": 500,
+    "weight": 2
+   },
+   {
+    "multiplier": 1000,
+    "weight": 1
+   }
+  ]
+ },
+ "maxWinMultiplier": 1000,
+ "betPerLineLevels": [
+  500,
+  1000,
+  2500,
+  5000,
+  10000,
+  25000,
+  50000,
+  100000
+ ],
+ "defaultLines": 20
+}
