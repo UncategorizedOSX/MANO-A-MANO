@@ -18,7 +18,7 @@ class SlotConfig {
     required this.paylines,
     required this.pays,
     required this.scatterPays,
-    required this.wildLineMultiplier,
+    this.groupPays = const [],
     required this.freeSpins,
     required this.bonus,
     required this.maxWinMultiplier,
@@ -49,9 +49,13 @@ class SlotConfig {
   final Map<int, int> scatterPays;
 
   /// Multiplicador de una línea ganadora que contiene al menos un comodín.
-  final int wildLineMultiplier;
-  final FreeSpinsConfig freeSpins;
-  final BonusWheelConfig bonus;
+  /// Pagos mixtos ("cualquier BAR"): se aplican si la línea no tiene un
+  /// premio mejor y todos sus símbolos pertenecen al grupo (o son comodines).
+  final List<GroupPay> groupPays;
+
+  /// Opcionales: una máquina clásica puede no tener giros gratis ni rueda.
+  final FreeSpinsConfig? freeSpins;
+  final BonusWheelConfig? bonus;
 
   /// Tope de premio por ronda, en múltiplos de la apuesta total (x1000).
   final int maxWinMultiplier;
@@ -78,15 +82,17 @@ class SlotConfig {
       rows: json['rows'] as int,
       symbols: symbols,
       baseStrips: strips('baseReelCounts'),
-      freeStrips: strips('freeReelCounts'),
+      freeStrips: json['freeReelCounts'] == null ? strips('baseReelCounts') : strips('freeReelCounts'),
       paylines: (json['paylines'] as List).map((l) => (l as List).cast<int>().toList()).toList(),
       pays: (json['pays'] as Map<String, dynamic>).map(
         (sym, table) => MapEntry(sym, (table as Map<String, dynamic>).map((n, p) => MapEntry(int.parse(n), p as int))),
       ),
       scatterPays: (json['scatterPays'] as Map<String, dynamic>).map((n, p) => MapEntry(int.parse(n), p as int)),
-      wildLineMultiplier: json['wildLineMultiplier'] as int? ?? 1,
-      freeSpins: FreeSpinsConfig.fromJson(json['freeSpins'] as Map<String, dynamic>),
-      bonus: BonusWheelConfig.fromJson(json['bonus'] as Map<String, dynamic>),
+      groupPays: [
+        for (final g in (json['groupPays'] as List? ?? const [])) GroupPay.fromJson(g as Map<String, dynamic>),
+      ],
+      freeSpins: json['freeSpins'] == null ? null : FreeSpinsConfig.fromJson(json['freeSpins'] as Map<String, dynamic>),
+      bonus: json['bonus'] == null ? null : BonusWheelConfig.fromJson(json['bonus'] as Map<String, dynamic>),
       maxWinMultiplier: json['maxWinMultiplier'] as int,
       betPerLineLevels: (json['betPerLineLevels'] as List).cast<int>().toList(),
       defaultLines: json['defaultLines'] as int,
@@ -107,10 +113,29 @@ class SlotConfig {
       check(line.length == reels && line.every((r) => r >= 0 && r < rows), 'línea de pago inválida: $line');
     }
     check(pays.keys.every(_byId.containsKey), 'símbolo desconocido en pagos');
+    for (final g in groupPays) {
+      check(g.symbols.every(_byId.containsKey), 'símbolo desconocido en grupo ${g.name}');
+    }
     check(defaultLines >= 1 && defaultLines <= paylines.length, 'defaultLines fuera de rango');
     check(maxWinMultiplier > 0, 'maxWinMultiplier inválido');
     check(betPerLineLevels.isNotEmpty && betPerLineLevels.every((b) => b > 0), 'niveles de apuesta inválidos');
   }
+}
+
+class GroupPay {
+  const GroupPay({required this.name, required this.symbols, required this.pays});
+
+  final String name;
+  final Set<String> symbols;
+
+  /// Cantidad en línea (desde la izquierda) → pago en múltiplos de la apuesta por línea.
+  final Map<int, int> pays;
+
+  factory GroupPay.fromJson(Map<String, dynamic> json) => GroupPay(
+    name: json['name'] as String,
+    symbols: (json['symbols'] as List).cast<String>().toSet(),
+    pays: (json['pays'] as Map<String, dynamic>).map((n, p) => MapEntry(int.parse(n), p as int)),
+  );
 }
 
 class FreeSpinsConfig {

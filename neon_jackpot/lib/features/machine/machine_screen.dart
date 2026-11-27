@@ -77,7 +77,10 @@ class MachineScreen extends ConsumerWidget {
                       alignment: WrapAlignment.center,
                       spacing: 8,
                       runSpacing: 8,
-                      children: [_Chip('${info.lines} líneas', main), for (final f in info.features) _Chip(f, main)],
+                      children: [
+                        _Chip(info.lines > 0 ? '${info.lines} líneas' : 'Paga en cualquier lugar', main),
+                        for (final f in info.features) _Chip(f, main),
+                      ],
                     ),
                     const SizedBox(height: 24),
                     switch (config) {
@@ -141,6 +144,9 @@ class _Paytable extends StatelessWidget {
   Widget build(BuildContext context) {
     final regular = config.symbols.where((s) => config.pays.containsKey(s.id) && !s.isWild);
     final wheel = config.bonus;
+    final fs = config.freeSpins;
+    final wilds = config.symbols.where((s) => s.isWild);
+    final counts = {for (final t in config.pays.values) ...t.keys}.toList()..sort();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -170,14 +176,14 @@ class _Paytable extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  for (final n in [3, 4, 5])
+                  for (final n in counts)
                     SizedBox(
                       width: 64,
                       child: FittedBox(
                         alignment: Alignment.centerRight,
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          '$n× ${config.pays[s.id]![n] ?? 0}',
+                          config.pays[s.id]![n] == null ? '—' : '$n× ${config.pays[s.id]![n]}',
                           style: const TextStyle(color: NeonColors.gold),
                         ),
                       ),
@@ -186,18 +192,25 @@ class _Paytable extends StatelessWidget {
               ),
             ),
           const Divider(height: 24),
-          Text('Comodín: sustituye símbolos regulares y duplica la línea (x${config.wildLineMultiplier}).'),
-          const SizedBox(height: 6),
-          Text(
-            'Estrellas: ${config.freeSpins.awards.entries.map((e) => '${e.key} → ${e.value} giros').join(' · ')}'
-            ' con premios x${config.freeSpins.multiplier}. '
-            'Pagan ${config.scatterPays.entries.map((e) => '${e.key}: x${e.value}').join(', ')} la apuesta total.',
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Rueda bonus (${wheel.triggerCount} fichas): '
-            '${wheel.segments.map((s) => 'x${s.multiplier} ${(100 * s.weight / wheel.totalWeight).toStringAsFixed(1)}%').join(' · ')}',
-          ),
+          for (final w in wilds)
+            Text('${w.name}: sustituye símbolos regulares y multiplica la línea x${w.multiplier}.'),
+          for (final g in config.groupPays)
+            Text('${g.name}: ${g.pays.entries.map((e) => '${e.key}× ${e.value}').join(' · ')}'),
+          if (fs != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Giros gratis: ${fs.awards.entries.map((e) => '${e.key} → ${e.value}').join(' · ')}'
+              ' con premios x${fs.multiplier}. '
+              'Scatter paga ${config.scatterPays.entries.map((e) => '${e.key}: x${e.value}').join(', ')} la apuesta total.',
+            ),
+          ],
+          if (wheel != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Rueda bonus (${wheel.triggerCount} fichas): '
+              '${wheel.segments.map((s) => 'x${s.multiplier} ${(100 * s.weight / wheel.totalWeight).toStringAsFixed(1)}%').join(' · ')}',
+            ),
+          ],
           const SizedBox(height: 6),
           Text(
             'Premio máximo por ronda: x${config.maxWinMultiplier} la apuesta total.',

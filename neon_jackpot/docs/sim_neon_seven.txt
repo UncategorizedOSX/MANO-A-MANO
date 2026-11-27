@@ -1,20 +1,20 @@
-=== NEON SEVEN (v1) — 5000000 rondas, 20 líneas ===
-RTP total ............ 95.12 %  (±0.48 % IC95)
-  líneas base ........ 62.08 %
-  scatter base ....... 2.30 %
-  giros gratis ....... 18.80 %
-  rueda bonus ........ 11.94 %
-  (ajuste por tope) .. -0.00 %
-Frecuencia de acierto  54.63 %
-Giros gratis ......... 1 cada 106.9 rondas (promedio 9.0 giros)
-Rueda bonus .......... 1 cada 89.3 rondas
-Premio máximo visto .. x1000.0  (rondas con tope x1000: 13)
+=== NEON SEVEN (v2) — 5000000 rondas, 20 líneas ===
+RTP total ............ 111.53 %  (±1.11 % IC95)
+  líneas base ........ 38.95 %
+  scatter base ....... 5.45 %
+  giros gratis ....... 28.01 %
+  rueda bonus ........ 39.13 %
+  (ajuste por tope) .. -0.01 %
+Frecuencia de acierto  56.23 %
+Giros gratis ......... 1 cada 70.8 rondas (promedio 12.5 giros)
+Rueda bonus .......... 1 cada 89.8 rondas
+Premio máximo visto .. x1000.0  (rondas con tope x1000: 97)
 Distribución de premios (sobre apuesta total):
-  sin premio         45.37 %   1 cada 2.2 rondas
-  < x1               35.33 %   1 cada 2.8 rondas
-  x1 – x2             8.43 %   1 cada 11.9 rondas
-  x2 – x10            9.25 %   1 cada 10.8 rondas
-  x10 – x100          1.59 %   1 cada 62.7 rondas
-  x100 – x500         0.02 %   1 cada 4562.0 rondas
-  x500 – x1000        0.00 %   1 cada 34013.6 rondas
-(18670 ms, semilla 20261127)
+  sin premio         43.77 %   1 cada 2.3 rondas
+  < x1               44.97 %   1 cada 2.2 rondas
+  x1 – x2             4.67 %   1 cada 21.4 rondas
+  x2 – x10            4.46 %   1 cada 22.4 rondas
+  x10 – x100          2.00 %   1 cada 49.9 rondas
+  x100 – x500         0.10 %   1 cada 1024.4 rondas
+  x500 – x1000        0.02 %   1 cada 4393.7 rondas
+(22389 ms, semilla 20261127)

@@ -1,0 +1,213 @@
+{
+ "id": "triple_nova",
+ "name": "TRIPLE NOVA",
+ "version": 1,
+ "reels": 3,
+ "rows": 3,
+ "symbols": [
+  {
+   "id": "nova2",
+   "name": "Nova x2",
+   "kind": "wild",
+   "multiplier": 2
+  },
+  {
+   "id": "nova5",
+   "name": "Nova x5",
+   "kind": "wild",
+   "multiplier": 5
+  },
+  {
+   "id": "seven",
+   "name": "Siete Rojo",
+   "kind": "regular"
+  },
+  {
+   "id": "bar3",
+   "name": "Triple BAR",
+   "kind": "regular"
+  },
+  {
+   "id": "bar2",
+   "name": "Doble BAR",
+   "kind": "regular"
+  },
+  {
+   "id": "bar1",
+   "name": "BAR",
+   "kind": "regular"
+  },
+  {
+   "id": "cherry",
+   "name": "Cereza",
+   "kind": "regular"
+  },
+  {
+   "id": "blank",
+   "name": "Vac\u00edo",
+   "kind": "regular"
+  },
+  {
+   "id": "bonus",
+   "name": "Rueda",
+   "kind": "bonus"
+  }
+ ],
+ "baseReelCounts": [
+  {
+   "blank": 14,
+   "cherry": 4,
+   "bar1": 5,
+   "bar2": 4,
+   "bar3": 3,
+   "seven": 2,
+   "nova2": 1,
+   "bonus": 3
+  },
+  {
+   "blank": 14,
+   "cherry": 3,
+   "bar1": 5,
+   "bar2": 4,
+   "bar3": 3,
+   "seven": 2,
+   "nova2": 1,
+   "nova5": 1,
+   "bonus": 3
+  },
+  {
+   "blank": 14,
+   "cherry": 3,
+   "bar1": 5,
+   "bar2": 4,
+   "bar3": 3,
+   "seven": 2,
+   "nova2": 1,
+   "bonus": 3
+  }
+ ],
+ "paylines": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   2,
+   1,
+   0
+  ]
+ ],
+ "pays": {
+  "nova5": {
+   "3": 1000
+  },
+  "nova2": {
+   "3": 500
+  },
+  "seven": {
+   "3": 50
+  },
+  "bar3": {
+   "3": 25
+  },
+  "bar2": {
+   "3": 12
+  },
+  "bar1": {
+   "3": 6
+  },
+  "cherry": {
+   "1": 1,
+   "2": 3,
+   "3": 8
+  }
+ },
+ "groupPays": [
+  {
+   "name": "Cualquier BAR",
+   "symbols": [
+    "bar1",
+    "bar2",
+    "bar3"
+   ],
+   "pays": {
+    "3": 2
+   }
+  }
+ ],
+ "scatterPays": {},
+ "bonus": {
+  "type": "wheel",
+  "triggerCount": 3,
+  "segments": [
+   {
+    "multiplier": 3,
+    "weight": 330
+   },
+   {
+    "multiplier": 5,
+    "weight": 250
+   },
+   {
+    "multiplier": 8,
+    "weight": 160
+   },
+   {
+    "multiplier": 10,
+    "weight": 100
+   },
+   {
+    "multiplier": 20,
+    "weight": 70
+   },
+   {
+    "multiplier": 40,
+    "weight": 45
+   },
+   {
+    "multiplier": 80,
+    "weight": 25
+   },
+   {
+    "multiplier": 200,
+    "weight": 12
+   },
+   {
+    "multiplier": 500,
+    "weight": 5
+   },
+   {
+    "multiplier": 1000,
+    "weight": 3
+   }
+  ]
+ },
+ "maxWinMultiplier": 1000,
+ "betPerLineLevels": [
+  2000,
+  5000,
+  10000,
+  20000,
+  50000,
+  100000,
+  200000,
+  400000
+ ],
+ "defaultLines": 5
+}

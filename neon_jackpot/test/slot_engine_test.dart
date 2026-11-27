@@ -29,14 +29,14 @@ void main() {
     expect(a.where((s) => s == 'lemon').length, 5);
   });
 
-  test('cinco sietes en la línea central pagan 500 × apuesta por línea', () {
+  test('cinco sietes en la línea central pagan según la tabla', () {
     final stops = [for (final s in config.baseStrips) stopWith(s, 'seven', 1)];
     final out = engine.evaluate(mode: SpinMode.base, stops: stops, betPerLine: 1000, lines: 1);
     expect(out.lineWins.single.count, 5);
-    expect(out.lineWins.single.amount, 500 * 1000);
+    expect(out.lineWins.single.amount, config.pays['seven']![5]! * 1000);
   });
 
-  test('el comodín sustituye y duplica la línea', () {
+  test('el comodín sustituye y multiplica la línea', () {
     final strips = config.baseStrips;
     final stops = [
       stopWith(strips[0], 'cherry', 1),
@@ -48,14 +48,15 @@ void main() {
     final win = out.lineWins.single;
     expect(win.symbolId, 'cherry');
     expect(win.count, 3);
-    expect(win.multiplier, config.wildLineMultiplier);
-    expect(win.amount, config.pays['cherry']![3]! * config.wildLineMultiplier * 100);
+    final m = config.symbol('wild').multiplier;
+    expect(win.multiplier, m);
+    expect(win.amount, config.pays['cherry']![3]! * m * 100);
   });
 
   test('giros gratis aplican su multiplicador', () {
     final stops = [for (final s in config.freeStrips) stopWith(s, 'seven', 1)];
     final out = engine.evaluate(mode: SpinMode.free, stops: stops, betPerLine: 10, lines: 1);
-    expect(out.lineWins.single.amount, 500 * 10 * config.freeSpins.multiplier);
+    expect(out.lineWins.single.amount, config.pays['seven']![5]! * 10 * config.freeSpins!.multiplier);
   });
 
   test('rechaza apuestas fuera de los niveles configurados', () {
@@ -75,9 +76,39 @@ void main() {
 
   test('simulación: RTP y frecuencias dentro del rango de diseño', () {
     final report = Simulator.run(config, rounds: 300000, seed: 99);
-    expect(report.rtp, inInclusiveRange(0.90, 1.01));
-    expect(report.hitFrequency, greaterThan(0.45));
-    expect(report.rounds / report.freeSpinTriggers, lessThan(160));
-    expect(report.rounds / report.wheelTriggers, lessThan(130));
+    expect(report.rtp, inInclusiveRange(1.00, 1.20));
+    expect(report.hitFrequency, greaterThan(0.50));
+    expect(report.rounds / report.freeSpinTriggers, lessThan(90));
+    expect(report.rounds / report.wheelTriggers, lessThan(110));
+  });
+
+  group('TRIPLE NOVA (clásica de 3 rodillos)', () {
+    final nova = SlotConfig.fromJson(
+      jsonDecode(File('assets/machines/triple_nova/math.json').readAsStringSync()) as Map<String, dynamic>,
+    );
+    final e = SpinEngine(nova);
+
+    test('dos comodines distintos se multiplican entre sí (x2 · x5 = x10)', () {
+      final st = nova.baseStrips;
+      final stops = [stopWith(st[0], 'bar3', 1), stopWith(st[1], 'nova5', 1), stopWith(st[2], 'nova2', 1)];
+      final win = e.evaluate(mode: SpinMode.base, stops: stops, betPerLine: 10, lines: 1).lineWins.single;
+      expect(win.symbolId, 'bar3');
+      expect(win.multiplier, 10);
+      expect(win.amount, nova.pays['bar3']![3]! * 10 * 10);
+    });
+
+    test('BAR mezclados pagan como "Cualquier BAR"', () {
+      final st = nova.baseStrips;
+      final stops = [stopWith(st[0], 'bar1', 1), stopWith(st[1], 'bar2', 1), stopWith(st[2], 'bar3', 1)];
+      final win = e.evaluate(mode: SpinMode.base, stops: stops, betPerLine: 10, lines: 1).lineWins.single;
+      expect(win.symbolId, 'Cualquier BAR');
+      expect(win.amount, 2 * 10);
+    });
+
+    test('simulación dentro del rango de diseño', () {
+      final r = Simulator.run(nova, rounds: 300000, seed: 3);
+      expect(r.rtp, inInclusiveRange(1.00, 1.20));
+      expect(r.rounds / r.wheelTriggers, lessThan(90));
+    });
   });
 }

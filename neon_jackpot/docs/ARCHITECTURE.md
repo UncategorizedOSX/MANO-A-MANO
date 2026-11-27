@@ -25,7 +25,8 @@ depósitos, retiros ni premios canjeables.
 ```
 neon_jackpot/
 ├── assets/machines/
-│   └── neon_seven/math.json          # matemática de la máquina (fuente única de verdad)
+│   ├── neon_seven/math.json          # matemática de cada máquina (fuente única de verdad)
+│   └── triple_nova/math.json
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── sim_neon_seven.txt            # reporte de 5 M rondas
@@ -52,8 +53,8 @@ neon_jackpot/
 │       └── wallet/     wallet_controller (etapa 1 local → etapa 4 servidor)
 ├── tool/
 │   ├── simulate.dart          dart run tool/simulate.dart neon_seven 1000000 [líneas] [semilla]
-│   ├── build_math.py          genera math.json desde los parámetros
-│   └── neon_seven_params.json
+│   ├── tune.py                parámetros de cada máquina → math.json
+│   └── build_prototype.py     arma el prototipo HTML con la matemática real
 └── test/
     ├── slot_engine_test.dart  pagos, comodín, giros gratis, tope, determinismo, RTP
     └── lobby_test.dart        saldo inicial, 6 máquinas, navegación a la máquina
@@ -102,25 +103,28 @@ supabase/
 - Bonus diario y recompensas por anuncio se acreditan sólo en el servidor. Los anuncios usan la
   verificación SSV de AdMob con firma y un id de transacción único para evitar repeticiones.
 
-## Matemática de NEON SEVEN (v1)
+## Matemática (v2: más premios, más bonus)
 
-5 rodillos × 3 filas, 20 líneas configurables (1, 5, 10, 15 o 20), apuesta por línea de 500 a
-100.000 (apuesta total de 500 a 2.000.000).
+Por pedido del producto, las máquinas devuelven **más de lo apostado en promedio** (monedas
+virtuales). El tope sigue siendo x1000 la apuesta total por ronda. Simulaciones de 5 M rondas
+(`docs/sim_*.txt`):
 
-| Concepto | Valor |
-|---|---|
-| RTP simulado (5 M rondas) | **95,1 % ± 0,5 %** (otras semillas: 95,7–96,1 %) |
-| Rondas con premio (20 líneas) | 54,6 % |
-| Giros gratis (3+ estrellas) | 1 cada ~107 rondas, 8/12/20 giros, premios x2, con reactivación |
-| Rueda bonus (3 fichas) | 1 cada ~89 rondas, x3 a x1000 (media x11) |
-| Premio máximo | x1000 la apuesta total (tope por ronda, se informa como "PREMIO MÁXIMO") |
+| | NEON SEVEN v2 | TRIPLE NOVA v1 |
+|---|---|---|
+| Tipo | 5×3, 20 líneas | clásica 3×3, 5 líneas |
+| RTP | **111,5 % ± 1,1 %** | **108,2 % ± 0,9 %** |
+| Rondas con premio | 56,2 % | 51,7 % |
+| Algún bonus | 1 cada ~40 rondas (giros gratis 1/70 + rueda 1/91) | rueda 1 cada ~62 |
+| Premio x100 o más | 1 cada ~830 rondas | 1 cada ~970 |
+| Comodines | Wild x2 y Wild x3, se multiplican entre sí | Nova x2 y Nova x5 (x10 juntos) |
+| Extras | giros gratis 10/15/25 con premios x3, rueda x5–x1000 | "Cualquier BAR", cereza paga con 1 |
 
-Distribución por ronda: sin premio 45,4 % · < x1 35,3 % · x1–x2 8,4 % · x2–x10 9,3 % ·
-x10–x100 1,6 % · x100–x500 1 cada ~4.500 · x500–x1000 1 cada ~34.000.
+Frente a la v1 de NEON SEVEN (RTP 95 %), los premios x100+ salen ~5 veces más seguido, los x500+
+~7 veces más, y hay un bonus cada 40 rondas en lugar de cada 50.
 
-Los tramos grandes y extraordinarios son poco frecuentes con esta versión. Se pueden subir
-ajustando el peso de los sectores altos de la rueda o los wilds en giros gratis, y verificando con
-el simulador.
+Para ajustar: `python3 tool/tune.py <máquina>` regenera el JSON y
+`dart run tool/simulate.dart <máquina> 1000000` lo verifica. `python3 tool/build_prototype.py`
+rearma el prototipo con la matemática y las estadísticas nuevas.
 
 ## Dependencias
 
@@ -141,7 +145,8 @@ el simulador.
 |---|---|---|
 | 1 | Estructura, lobby y catálogo de 6 máquinas | ✅ hecha (analyze limpio, 9 tests) |
 | — | Motor reutilizable + matemática de NEON SEVEN + simulador | ✅ adelantado |
-| — | Prototipo visual (lobby + NEON SEVEN jugable) | ✅ esperando aprobación |
+| — | Prototipo v1 (lobby + NEON SEVEN) | ✅ aprobado con cambios |
+| — | Prototipo v2: música, efectos, salón, TRIPLE NOVA, celebraciones | ✅ para probar |
 | 2 | NEON SEVEN completa en Flutter/Flame | después de aprobar la dirección artística |
 | 3 | Las otras cinco máquinas con el mismo motor | |
 | 4 | Usuarios, saldo en servidor, historial, estadísticas, bonus diario | |

@@ -34,7 +34,7 @@ class SpinEngine {
     final free = <SpinOutcome>[];
     var remaining = base.freeSpinsAwarded;
     // Si se alcanza el tope, la ronda termina (se informa como MAX WIN).
-    while (remaining > 0 && free.length < config.freeSpins.maxSpins && uncapped < cap) {
+    while (remaining > 0 && free.length < (config.freeSpins?.maxSpins ?? 0) && uncapped < cap) {
       remaining--;
       final s = _spin(SpinMode.free, betPerLine, lines, rng);
       free.add(s);
@@ -62,7 +62,7 @@ class SpinEngine {
   }
 
   WheelResult _spinWheel(int totalBet, SlotRng rng) {
-    final w = config.bonus;
+    final w = config.bonus!;
     var r = rng.nextInt(w.totalWeight);
     for (final (i, seg) in w.segments.indexed) {
       if (r < seg.weight) {
@@ -86,7 +86,7 @@ class SpinEngine {
       for (var r = 0; r < config.reels; r++)
         [for (var row = 0; row < config.rows; row++) strips[r][(stops[r] + row) % strips[r].length]],
     ];
-    final modeMult = mode == SpinMode.free ? config.freeSpins.multiplier : 1;
+    final modeMult = mode == SpinMode.free ? (config.freeSpins?.multiplier ?? 1) : 1;
     final totalBet = betPerLine * lines;
 
     final lineWins = <LineWin>[];
@@ -104,7 +104,7 @@ class SpinEngine {
       }
     }
     final scatterWin = (config.scatterPays[scatters] ?? 0) * totalBet * modeMult;
-    final awarded = config.freeSpins.awards[scatters] ?? 0;
+    final awarded = config.freeSpins?.awards[scatters] ?? 0;
 
     return SpinOutcome(
       mode: mode,
@@ -116,52 +116,60 @@ class SpinEngine {
       bonusCount: bonuses,
       freeSpinsAwarded: awarded,
       // La rueda sólo se activa en el juego base.
-      bonusTriggered: mode == SpinMode.base && bonuses >= config.bonus.triggerCount,
+      bonusTriggered: mode == SpinMode.base && config.bonus != null && bonuses >= config.bonus!.triggerCount,
     );
   }
 
   /// Regla de línea: de izquierda a derecha, rodillos consecutivos.
-  /// El comodín sustituye símbolos regulares; si la línea empieza con
-  /// comodines se compara también "sólo comodines" (pagan como el símbolo
-  /// indicado en `pays` para el comodín) y se toma el mayor premio.
+  /// - El comodín sustituye símbolos regulares y multiplica la línea por su
+  ///   `multiplier` (varios comodines se multiplican entre sí).
+  /// - Si la línea empieza con comodines se compara también "sólo comodines"
+  ///   (pagan según `pays` del comodín, sin multiplicar) y se toma el mayor.
+  /// - Si no hay premio mejor, se prueban los pagos mixtos (`groupPays`).
   LineWin? _evaluateLine(int li, List<List<String>> grid, int betPerLine, int modeMult) {
     final line = config.paylines[li];
     final ids = [for (var r = 0; r < config.reels; r++) grid[r][line[r]]];
     SlotSymbol sym(int r) => config.symbol(ids[r]);
+    int payOf(String? id, int n) => id == null ? 0 : (config.pays[id]?[n] ?? 0);
 
-    // Racha de comodines al inicio.
+    // Candidatos: (símbolo, cantidad, pago base, multiplicador de comodín).
+    final candidates = <(String, int, int, int)>[];
+
     var wildRun = 0;
     while (wildRun < ids.length && sym(wildRun).isWild) {
       wildRun++;
     }
+    if (wildRun > 0) candidates.add((ids[0], wildRun, payOf(ids[0], wildRun), 1));
 
-    // Racha sustituyendo con el primer símbolo regular.
-    String? target;
-    var subRun = 0;
-    var hasWild = false;
     if (wildRun < ids.length && sym(wildRun).kind == SymbolKind.regular) {
-      target = ids[wildRun];
-      while (subRun < ids.length && (ids[subRun] == target || sym(subRun).isWild)) {
-        if (sym(subRun).isWild) hasWild = true;
-        subRun++;
+      final target = ids[wildRun];
+      var run = 0, mult = 1;
+      while (run < ids.length && (ids[run] == target || sym(run).isWild)) {
+        if (sym(run).isWild) mult *= sym(run).multiplier;
+        run++;
+      }
+      candidates.add((target, run, payOf(target, run), mult));
+
+      for (final g in config.groupPays) {
+        var gRun = 0, gMult = 1;
+        while (gRun < ids.length && (g.symbols.contains(ids[gRun]) || sym(gRun).isWild)) {
+          if (sym(gRun).isWild) gMult *= sym(gRun).multiplier;
+          gRun++;
+        }
+        candidates.add((g.name, gRun, g.pays[gRun] ?? 0, gMult));
       }
     }
 
-    int payOf(String? id, int n) => id == null ? 0 : (config.pays[id]?[n] ?? 0);
-
-    final wildId = wildRun > 0 ? ids[0] : null;
-    final wildPay = payOf(wildId, wildRun);
-    final subMult = hasWild ? config.wildLineMultiplier : 1;
-    final subPay = payOf(target, subRun) * subMult;
-
-    if (wildPay == 0 && subPay == 0) return null;
-    final useWild = wildPay >= subPay;
-    final count = useWild ? wildRun : subRun;
-    final basePay = useWild ? wildPay : payOf(target, subRun);
-    final mult = (useWild ? 1 : subMult) * modeMult;
+    (String, int, int, int)? best;
+    for (final c in candidates) {
+      if (c.$3 > 0 && (best == null || c.$3 * c.$4 > best.$3 * best.$4)) best = c;
+    }
+    if (best == null) return null;
+    final (id, count, basePay, wildMult) = best;
+    final mult = wildMult * modeMult;
     return LineWin(
       lineIndex: li,
-      symbolId: useWild ? wildId! : target!,
+      symbolId: id,
       count: count,
       positions: [for (var r = 0; r < count; r++) (r, line[r])],
       basePay: basePay,
