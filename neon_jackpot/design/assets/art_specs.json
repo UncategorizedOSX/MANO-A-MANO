@@ -1,0 +1,631 @@
+{
+ "direction": "Casino de lujo moderno, apto para Android: renders 3D brillantes con dorados pulidos, luz de estudio desde arriba a la izquierda, fondos oscuros que hagan resaltar cada símbolo.",
+ "green": "Si tu herramienta no puede hacer fondo transparente, agregá al final: \"on a solid pure green #00FF00 background\" (yo lo recorto).",
+ "machines": [
+  {
+   "id": "neon_seven",
+   "name": "NEON SEVEN",
+   "style": "Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience",
+   "assets": [
+    {
+     "file": "neon_seven/seven.png",
+     "label": "Siete",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a bold numeral 7 sculpted in hot-pink neon glass with chrome edges. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/wild.png",
+     "label": "Wild x2",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a glowing magenta-to-violet crystal badge plate with a gold frame and a blank face. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Cara lisa: el texto WILD y el multiplicador los agrego yo."
+    },
+    {
+     "file": "neon_seven/wild3.png",
+     "label": "Wild x3",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a glowing cyan-to-blue crystal badge plate with a platinum frame and a blank face. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Cara lisa: el texto WILD x3 lo agrego yo."
+    },
+    {
+     "file": "neon_seven/diamond.png",
+     "label": "Diamante",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a brilliant-cut cyan diamond. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/bell.png",
+     "label": "Campana",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a polished golden bell with a ruby clapper. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/bar.png",
+     "label": "BAR",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a blank rectangular violet enamel plate with a gold bevel. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Sin letras: el texto BAR lo agrego yo en el juego."
+    },
+    {
+     "file": "neon_seven/cherry.png",
+     "label": "Cerezas",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a pair of shiny red cherries with a green stem. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/lemon.png",
+     "label": "Limón",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a glossy bright lemon. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/scatter.png",
+     "label": "Estrella (giros gratis)",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a five-pointed golden star with light rays. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/bonus.png",
+     "label": "Ficha bonus",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a casino chip shaped like a miniature prize wheel in cyan and gold. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/bg.jpg",
+     "label": "Fondo",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Background art for a premium mobile slot machine game, wide 16:9, 1920x1080: a glamorous neon-lit Las Vegas lounge at night, magenta and cyan neon tubes, chrome details, blurred bokeh lights. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Cinematic lighting, soft depth of field, the central area darker and calm so the reels sit on top of it. No text, no logos, no people, no slot reels, no watermark.",
+     "note": ""
+    },
+    {
+     "file": "neon_seven/logo.png",
+     "label": "Logo",
+     "kind": "Logo",
+     "size": "1600×600 PNG transparente",
+     "prompt": "Game logo for a premium slot machine, the exact words \"NEON SEVEN\" in large luxury 3D lettering, hot pink neon tubes with chrome and gold edges, glowing. Luxury neon Las Vegas style, hot magenta and electric cyan glow, chrome and gold, dark violet ambience. Transparent background (PNG), wide 8:3, 1600x600, centered, no other text, no watermark.",
+     "note": "Revisá que el nombre esté bien escrito."
+    }
+   ]
+  },
+  {
+   "id": "galaxy_coins",
+   "name": "GALAXY COINS",
+   "style": "Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars",
+   "assets": [
+    {
+     "file": "galaxy_coins/coin.png",
+     "label": "Moneda galáctica",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a thick golden casino coin with a star engraving and an empty smooth center. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Centro liso: el valor de la moneda lo agrega el juego."
+    },
+    {
+     "file": "galaxy_coins/planet.png",
+     "label": "Planeta",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a ringed planet with a violet atmosphere and golden rings. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/rocket.png",
+     "label": "Cohete",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a sleek white-and-gold retro rocket. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/ufo.png",
+     "label": "Platillo",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a golden flying saucer with a cyan glass dome and pink lights. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/comet.png",
+     "label": "Cometa",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a blazing icy-blue comet with a long glowing tail. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/star.png",
+     "label": "Estrella",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a faceted violet crystal star. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/moon.png",
+     "label": "Luna",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a silver crescent moon with craters. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/wild.png",
+     "label": "Wild",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a glowing magenta badge plate with a gold frame and a blank face. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Cara lisa: el texto WILD y el multiplicador los agrego yo."
+    },
+    {
+     "file": "galaxy_coins/bg.jpg",
+     "label": "Fondo",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Background art for a premium mobile slot machine game, wide 16:9, 1920x1080: a luxurious space station casino window overlooking a violet nebula and distant galaxies. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Cinematic lighting, soft depth of field, the central area darker and calm so the reels sit on top of it. No text, no logos, no people, no slot reels, no watermark.",
+     "note": ""
+    },
+    {
+     "file": "galaxy_coins/logo.png",
+     "label": "Logo",
+     "kind": "Logo",
+     "size": "1600×600 PNG transparente",
+     "prompt": "Game logo for a premium slot machine, the exact words \"GALAXY COINS\" in large luxury 3D lettering, gold and platinum metallic letters with a violet cosmic glow and tiny stars. Deep space luxury style, violet nebula glow, gold and platinum, sparkling stars. Transparent background (PNG), wide 8:3, 1600x600, centered, no other text, no watermark.",
+     "note": "Revisá que el nombre esté bien escrito."
+    }
+   ]
+  },
+  {
+   "id": "cosmic_cascade",
+   "name": "COSMIC CASCADE",
+   "style": "Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings",
+   "assets": [
+    {
+     "file": "cosmic_cascade/nova.png",
+     "label": "Nova",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a radiant golden supernova starburst. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/comet.png",
+     "label": "Cometa",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a blazing icy-blue comet. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/ring.png",
+     "label": "Planeta anillado",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a ringed planet in violet and gold. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/ruby.png",
+     "label": "Rubí",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: an octagon-cut ruby gemstone. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/sapphire.png",
+     "label": "Zafiro",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a hexagon-cut sapphire gemstone. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/emerald.png",
+     "label": "Esmeralda",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a square emerald-cut emerald gemstone. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/amethyst.png",
+     "label": "Amatista",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a diamond-shaped amethyst gemstone. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/topaz.png",
+     "label": "Topacio",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a teardrop-cut golden topaz gemstone. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/opal.png",
+     "label": "Ópalo",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a trillion-cut opal gemstone with rainbow fire. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/quartz.png",
+     "label": "Cuarzo",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a triangle-cut pink quartz gemstone. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/wild.png",
+     "label": "Agujero negro (wild)",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a black hole with a glowing orange accretion disk. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Cara lisa: el texto WILD y el multiplicador los agrego yo."
+    },
+    {
+     "file": "cosmic_cascade/galaxy.png",
+     "label": "Galaxia (giros gratis)",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a spiral galaxy swirl in pink and violet. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/bg.jpg",
+     "label": "Fondo",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Background art for a premium mobile slot machine game, wide 16:9, 1920x1080: a crystal cave floating in space, glowing teal and violet gemstones, starlight. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Cinematic lighting, soft depth of field, the central area darker and calm so the reels sit on top of it. No text, no logos, no people, no slot reels, no watermark.",
+     "note": ""
+    },
+    {
+     "file": "cosmic_cascade/logo.png",
+     "label": "Logo",
+     "kind": "Logo",
+     "size": "1600×600 PNG transparente",
+     "prompt": "Game logo for a premium slot machine, the exact words \"COSMIC CASCADE\" in large luxury 3D lettering, faceted crystal letters with a teal and violet inner glow and gold edges. Cosmic jewel style, faceted crystal gems with an inner glow, teal and violet light, gold settings. Transparent background (PNG), wide 8:3, 1600x600, centered, no other text, no watermark.",
+     "note": "Revisá que el nombre esté bien escrito."
+    }
+   ]
+  },
+  {
+   "id": "dragon_jackpot",
+   "name": "DRAGON JACKPOT",
+   "style": "Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow",
+   "assets": [
+    {
+     "file": "dragon_jackpot/dragon.png",
+     "label": "Dragón",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a fierce red-and-gold Chinese dragon head. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/phoenix.png",
+     "label": "Fénix",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a flaming golden phoenix with spread wings. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/tiger.png",
+     "label": "Tigre",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a majestic white tiger head with golden armor ornaments. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/lantern.png",
+     "label": "Farol",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a red Chinese paper lantern with gold tassels. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/ace.png",
+     "label": "A",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: only the letter A carved in red jade with gold edges. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/king.png",
+     "label": "K",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: only the letter K carved in golden jade with gold edges. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/queen.png",
+     "label": "Q",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: only the letter Q carved in violet jade with gold edges. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/jack.png",
+     "label": "J",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: only the letter J carved in turquoise jade with gold edges. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/ten.png",
+     "label": "10",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: only the number 10 carved in green jade with gold edges. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/wild.png",
+     "label": "Fuego (wild)",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a swirling golden flame emblem. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Cara lisa: el texto WILD y el multiplicador los agrego yo."
+    },
+    {
+     "file": "dragon_jackpot/egg.png",
+     "label": "Huevo de dragón (giros gratis)",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a dragon egg with red-gold scales glowing from inside. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/bg.jpg",
+     "label": "Fondo",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Background art for a premium mobile slot machine game, wide 16:9, 1920x1080: an imperial Chinese palace hall at night with red lacquer columns, golden dragons carved on the walls, lanterns and drifting embers. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Cinematic lighting, soft depth of field, the central area darker and calm so the reels sit on top of it. No text, no logos, no people, no slot reels, no watermark.",
+     "note": ""
+    },
+    {
+     "file": "dragon_jackpot/logo.png",
+     "label": "Logo",
+     "kind": "Logo",
+     "size": "1600×600 PNG transparente",
+     "prompt": "Game logo for a premium slot machine, the exact words \"DRAGON JACKPOT\" in large luxury 3D lettering, 24k gold letters with red lacquer inlay and flames, an elegant dragon curling around the words. Chinese imperial luxury style, red lacquer, carved jade and 24k gold, fiery orange glow. Transparent background (PNG), wide 8:3, 1600x600, centered, no other text, no watermark.",
+     "note": "Revisá que el nombre esté bien escrito."
+    }
+   ]
+  },
+  {
+   "id": "triple_nova",
+   "name": "TRIPLE NOVA",
+   "style": "Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury",
+   "assets": [
+    {
+     "file": "triple_nova/nova2.png",
+     "label": "Nova x2",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: an eight-pointed golden starburst emblem with an empty center medallion. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Centro liso: el 2X lo agrego yo."
+    },
+    {
+     "file": "triple_nova/nova5.png",
+     "label": "Nova x5",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: an eight-pointed magenta-violet starburst emblem with an empty center medallion. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Centro liso: el 5X lo agrego yo."
+    },
+    {
+     "file": "triple_nova/seven.png",
+     "label": "Siete rojo",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a classic red lucky numeral 7 with a thick gold outline. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "triple_nova/bar3.png",
+     "label": "Triple BAR",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: three stacked black lacquer bars with gold edges, blank. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Sin letras."
+    },
+    {
+     "file": "triple_nova/bar2.png",
+     "label": "Doble BAR",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: two stacked black lacquer bars with ruby edges, blank. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Sin letras."
+    },
+    {
+     "file": "triple_nova/bar1.png",
+     "label": "BAR",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: one black lacquer bar with sapphire edges, blank. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Sin letras."
+    },
+    {
+     "file": "triple_nova/cherry.png",
+     "label": "Cereza",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a pair of classic red cherries. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "triple_nova/bonus.png",
+     "label": "Rueda",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a miniature fortune wheel with red, gold, violet and cyan segments. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "triple_nova/bg.jpg",
+     "label": "Fondo",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Background art for a premium mobile slot machine game, wide 16:9, 1920x1080: a vintage 1960s Las Vegas casino with red velvet, gold ornaments and warm chandeliers, softly blurred. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Cinematic lighting, soft depth of field, the central area darker and calm so the reels sit on top of it. No text, no logos, no people, no slot reels, no watermark.",
+     "note": ""
+    },
+    {
+     "file": "triple_nova/logo.png",
+     "label": "Logo",
+     "kind": "Logo",
+     "size": "1600×600 PNG transparente",
+     "prompt": "Game logo for a premium slot machine, the exact words \"TRIPLE NOVA\" in large luxury 3D lettering, chrome and gold vintage Vegas sign letters with marquee light bulbs. Classic Vegas reel style, deep red and gold, polished chrome, vintage luxury. Transparent background (PNG), wide 8:3, 1600x600, centered, no other text, no watermark.",
+     "note": "Revisá que el nombre esté bien escrito."
+    }
+   ]
+  },
+  {
+   "id": "star_fruits",
+   "name": "STAR FRUITS",
+   "style": "Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting",
+   "assets": [
+    {
+     "file": "star_fruits/seven.png",
+     "label": "Siete",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a classic red lucky numeral 7 with a chrome bevel. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/bar.png",
+     "label": "BAR",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a blank black bar plate with a gold border. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": "Sin letras: el texto BAR lo agrego yo en el juego."
+    },
+    {
+     "file": "star_fruits/bell.png",
+     "label": "Campana",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a polished golden bell. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/melon.png",
+     "label": "Sandía",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a juicy slice of watermelon with seeds. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/grape.png",
+     "label": "Uvas",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a bunch of purple grapes with a leaf. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/plum.png",
+     "label": "Ciruela",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a ripe purple plum with a leaf. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/orange.png",
+     "label": "Naranja",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a shiny orange with a leaf. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/lemon.png",
+     "label": "Limón",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a bright yellow lemon. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/cherry.png",
+     "label": "Cereza",
+     "kind": "Símbolo",
+     "size": "1024×1024 PNG transparente",
+     "prompt": "Premium casino slot machine symbol, single object: a pair of red cherries with a leaf. Ultra-detailed 3D render, glossy materials, polished gold trim, dramatic studio lighting from the upper left with a soft rim light, rich specular highlights, centered, front three-quarter view, the object fills about 80% of the frame. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG). No text, no letters, no numbers. No watermark, no frame around the image, square 1:1, 1024x1024.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/bg.jpg",
+     "label": "Fondo",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Background art for a premium mobile slot machine game, wide 16:9, 1920x1080: a cozy retro bar with warm amber lights, wood paneling and a vintage fruit machine glow, softly blurred. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Cinematic lighting, soft depth of field, the central area darker and calm so the reels sit on top of it. No text, no logos, no people, no slot reels, no watermark.",
+     "note": ""
+    },
+    {
+     "file": "star_fruits/logo.png",
+     "label": "Logo",
+     "kind": "Logo",
+     "size": "1600×600 PNG transparente",
+     "prompt": "Game logo for a premium slot machine, the exact words \"STAR FRUITS\" in large luxury 3D lettering, juicy glossy 3D letters in red and gold with small fruits and a golden star. Classic fruit machine style, juicy glossy fruits, emerald green and gold accents, warm bar lighting. Transparent background (PNG), wide 8:3, 1600x600, centered, no other text, no watermark.",
+     "note": "Revisá que el nombre esté bien escrito."
+    }
+   ]
+  },
+  {
+   "id": "lobby",
+   "name": "LOBBY Y BIENVENIDA",
+   "style": "Photorealistic luxury casino",
+   "assets": [
+    {
+     "file": "lobby/bg.jpg",
+     "label": "Fondo del salón",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Photorealistic luxury casino floor at night, rows of glowing slot machines in soft focus, golden chandeliers, deep blue and violet neon accents, patterned carpet, cinematic shallow depth of field, warm and inviting, no people, no text, no logos, no watermark, wide 16:9, 1920x1080.",
+     "note": "El fondo que se ve detrás del lobby."
+    },
+    {
+     "file": "lobby/curtain.jpg",
+     "label": "Telón de la intro",
+     "kind": "Fondo",
+     "size": "1920×1080 JPG",
+     "prompt": "Rich red velvet theater curtain with heavy folds and gold fringe, dramatic spotlight from above, photorealistic, no text, no watermark, wide 16:9, 1920x1080.",
+     "note": "Se parte al medio en la animación de entrada."
+    }
+   ]
+  }
+ ]
+}

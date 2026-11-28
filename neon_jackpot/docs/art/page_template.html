@@ -1,0 +1,89 @@
+<title>Arte de lujo NEON JACKPOT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: una columna de trabajo (máx. 880px): pasos arriba, pestañas por máquina, tarjetas de imagen con su instrucción y botón Copiar. */
+:root{
+  --bg:#0c0a14; --panel:#16121f; --panel2:#1d1829; --line:#2c2540;
+  --gold:#d9b45a; --gold-hi:#f3dc9a; --text:#f2ede4; --dim:#a59fb3; --ok:#7fd99a;
+  --f-display:"Cinzel","Times New Roman",serif; --f-body:"Manrope","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--f-body)}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(26px,5vw,40px)/1.1 var(--f-display);letter-spacing:.04em;margin:0;color:var(--gold-hi);text-wrap:balance}
+.lede{color:var(--dim);max-width:62ch;margin:10px 0 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px;color:var(--dim)}
+.steps li::before{content:counter(s);display:block;font:800 18px var(--f-display);color:var(--gold)}
+.steps b{color:var(--text)}
+.tip{margin:16px 0 0;padding:12px 14px;border-left:3px solid var(--gold);background:var(--panel2);border-radius:0 10px 10px 0;font-size:13.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 12px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:10px;z-index:5;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.tab{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:800 12px var(--f-body);letter-spacing:.06em;cursor:pointer}
+.tab[aria-selected="true"]{background:linear-gradient(var(--gold-hi),var(--gold));color:#2a1d00;border-color:var(--gold)}
+.tab small{font-weight:600;opacity:.75;margin-left:4px}
+.tab:focus-visible,button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.head h2{font:800 22px var(--f-display);letter-spacing:.05em;margin:0}
+.style{color:var(--dim);font-size:13px;margin:0 0 14px}
+.progress{font:500 13px var(--f-mono);color:var(--gold)}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:10px}
+.card.done{border-color:rgba(127,217,154,.5);background:linear-gradient(var(--panel),#13201a)}
+.card input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);grid-row:span 3}
+.title{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.title b{font-size:15.5px}
+.kind{font:800 10px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(217,180,90,.4);border-radius:6px;padding:1px 6px}
+.file{font:500 12.5px var(--f-mono);color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;cursor:pointer}
+.meta{font-size:12.5px;color:var(--dim)}
+.note{color:var(--gold-hi)}
+.prompt{grid-column:2;position:relative;margin-top:6px}
+.prompt pre{margin:0;padding:12px 12px 44px;border-radius:10px;background:#0f0c18;border:1px solid var(--line);white-space:pre-wrap;word-break:break-word;font:500 12.5px/1.5 var(--f-mono);color:#e7e1f2;max-height:170px;overflow:auto}
+.copy{position:absolute;right:8px;bottom:8px;height:32px;padding:0 14px;border-radius:8px;border:0;background:var(--gold);color:#2a1d00;font:800 12px var(--f-body);cursor:pointer}
+.copy.ok{background:var(--ok)}
+.foot{margin-top:28px;color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+  <h1>Arte de lujo · NEON JACKPOT</h1>
+  <p class="lede">Instrucciones para generar con una IA de imágenes (ChatGPT, Gemini o Midjourney) el arte de las seis máquinas. Están en inglés porque así las herramientas dan mejores resultados.</p>
+  <ol class="steps">
+    <li><b>Elegí una máquina</b> en las pestañas.</li>
+    <li><b>Copiá</b> la instrucción de una imagen.</li>
+    <li><b>Pegala</b> en la IA y generá. Si no sale bien, generá de nuevo.</li>
+    <li><b>Guardala</b> con el nombre de archivo indicado.</li>
+    <li><b>Mandámelas</b> por el chat y yo las integro con animaciones.</li>
+  </ol>
+  <p class="tip"><b>Empezá por NEON SEVEN</b> (12 imágenes). La integro primero para que veas el resultado antes de hacer las otras. <span id="green"></span></p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Máquinas"></nav>
+  <section id="panel" aria-live="polite"></section>
+  <p class="foot">Las casillas de "hecha" se guardan sólo en este navegador. Dirección de arte: <span id="dir"></span></p>
+</div>
+<script>
+const DATA=/*__DATA__*/;
+const $=s=>document.querySelector(s);
+const load=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+const save=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const done=load('nj-art-done')||{};
+let current=load('nj-art-tab')||DATA.machines[0].id;
+$('#green').textContent=DATA.green; $('#dir').textContent=DATA.direction;
+function count(m){ return m.assets.filter(a=>done[a.file]).length; }
+function tabs(){ $('#tabs').innerHTML=DATA.machines.map(m=>`<button class="tab" role="tab" data-id="${m.id}" aria-selected="${m.id===current}">${m.name}<small>${count(m)}/${m.assets.length}</small></button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ current=b.dataset.id; save('nj-art-tab',current); render(); }); }
+function esc(t){ return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function render(){ tabs(); const m=DATA.machines.find(x=>x.id===current)||DATA.machines[0];
+  $('#panel').innerHTML=`<div class="head"><h2>${m.name}</h2><span class="progress">${count(m)} de ${m.assets.length} hechas</span></div><p class="style">Estilo: ${esc(m.style)}</p>`+
+   m.assets.map((a,i)=>`<article class="card ${done[a.file]?'done':''}"><input type="checkbox" id="c_${m.id}_${i}" data-f="${a.file}" ${done[a.file]?'checked':''} aria-label="Marcar ${esc(a.label)} como hecha">
+     <div class="title"><b>${esc(a.label)}</b><span class="kind">${a.kind}</span><button class="file" data-copy="${a.file}" title="Copiar nombre de archivo">${a.file}</button></div>
+     <div class="meta">${a.size}${a.note?` · <span class="note">${esc(a.note)}</span>`:''}</div>
+     <div class="prompt"><pre id="p_${m.id}_${i}">${esc(a.prompt)}</pre><button class="copy" data-p="p_${m.id}_${i}">Copiar</button></div></article>`).join('');
+  document.querySelectorAll('.card input').forEach(c=>c.onchange=()=>{ done[c.dataset.f]=c.checked; save('nj-art-done',done); render(); });
+  document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>copy($('#'+b.dataset.p).textContent,b,'Copiada'));
+  document.querySelectorAll('.file').forEach(b=>b.onclick=()=>copy(b.dataset.copy,b,'Copiado')); }
+function copy(text,btn,ok){ const prev=btn.textContent;
+  const flash=()=>{ btn.textContent=ok; btn.classList.add('ok'); setTimeout(()=>{ btn.textContent=prev; btn.classList.remove('ok'); },1400); };
+  const select=()=>{ const pre=btn.parentElement.querySelector('pre'); if(pre){ const r=document.createRange(); r.selectNodeContents(pre); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Seleccionada: Ctrl+C'; } };
+  try{ navigator.clipboard.writeText(text).then(flash,select); }catch(e){ select(); } }
+render();
+</script>
