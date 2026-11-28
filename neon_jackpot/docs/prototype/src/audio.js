@@ -17,7 +17,7 @@ const AU={ctx:null,music:true,sfx:true,intense:false,buf:{},track:null,el:null,d
     const c=this.ctx;
     this.master=c.createDynamicsCompressor(); this.master.threshold.value=-10; this.master.ratio.value=3; this.master.connect(c.destination);
     this.sfxBus=c.createGain(); this.sfxBus.gain.value=this.sfx?this.VOL.sfx:0; this.sfxBus.connect(this.master);
-    this.loadAll(); this.playMusic(this.wanted||'lobby');
+    this.loadAll(); VOICE.preload(); this.playMusic(this.wanted||'lobby');
   },
   async loadAll(){
     await Promise.all(SFX_LIST.map(async n=>{ try{ const r=await fetch(`audio/sfx/${n}.mp3`); this.buf[n]=await this.ctx.decodeAudioData(await r.arrayBuffer()); }catch(e){} }));

@@ -1,0 +1,165 @@
+{
+ "greet": {
+  "g": "m",
+  "t": [
+   "¡Hola, bienvenido a Neon Jackpot! Ponete cómodo, pedite un cafecito… la sala es toda tuya."
+  ],
+  "s": [
+   "¡Hola, bienvenido a Neón Yákpot! Ponete cómodo, pedite un cafecito... la sala es toda tuya."
+  ]
+ },
+ "lobby": {
+  "g": "f",
+  "t": [
+   "Elegí la máquina que más te guste. Y acordate: cada dos horas tenés la rueda de fichas gratis."
+  ]
+ },
+ "wheel_ready": {
+  "g": "f",
+  "t": [
+   "¡Che, ya podés girar la rueda de fichas gratis!"
+  ]
+ },
+ "wheel_win": {
+  "g": "m",
+  "t": [
+   "¡Bien ahí! Fichas gratis para vos.",
+   "¡Buenísimo! Ya están en tu saldo."
+  ]
+ },
+ "enter_neon_seven": {
+  "g": "f",
+  "t": [
+   "Neon Seven. Acá los wilds se multiplican entre sí. ¡Suerte!"
+  ],
+  "s": [
+   "Neón Séven. Acá los uáilds se multiplican entre sí. ¡Suerte!"
+  ]
+ },
+ "enter_galaxy_coins": {
+  "g": "m",
+  "t": [
+   "Galaxy Coins. Juntá seis monedas y arrancan los re-giros."
+  ],
+  "s": [
+   "Gálaxi Coins. Juntá seis monedas y arrancan los regiros."
+  ]
+ },
+ "enter_cosmic_cascade": {
+  "g": "f",
+  "t": [
+   "Cosmic Cascade. Cada premio hace caer símbolos nuevos."
+  ],
+  "s": [
+   "Cósmic Cascéid. Cada premio hace caer símbolos nuevos."
+  ]
+ },
+ "enter_dragon_jackpot": {
+  "g": "m",
+  "t": [
+   "Dragon Jackpot. En los giros gratis, un símbolo se expande por todos los rodillos."
+  ],
+  "s": [
+   "Drágon Yákpot. En los giros gratis, un símbolo se expande por todos los rodillos."
+  ]
+ },
+ "enter_triple_nova": {
+  "g": "f",
+  "t": [
+   "Triple Nova, la clásica de siempre. Nova por dos y Nova por cinco: ¡por diez!"
+  ]
+ },
+ "enter_star_fruits": {
+  "g": "m",
+  "t": [
+   "Star Fruits, como en el bar del barrio: con retener y avances."
+  ],
+  "s": [
+   "Estar Frúts, como en el bar del barrio: con retener y avances."
+  ]
+ },
+ "free": {
+  "g": "m",
+  "t": [
+   "¡Giros gratis! ¡Agarrate que esto se pone bueno!",
+   "¡Giros gratis! ¡Vamos todavía!"
+  ]
+ },
+ "wheel_bonus": {
+  "g": "f",
+  "t": [
+   "¡Rueda bonus! A ver dónde para…"
+  ],
+  "s": [
+   "¡Rueda bonus! A ver dónde para..."
+  ]
+ },
+ "coins_bonus": {
+  "g": "m",
+  "t": [
+   "¡Bonus de monedas! ¡A llenar la pantalla!"
+  ]
+ },
+ "grand": {
+  "g": "f",
+  "t": [
+   "¡GRAND! ¡Llenaste la pantalla! ¡Increíble!"
+  ],
+  "s": [
+   "¡Grand! ¡Llenaste la pantalla! ¡Increíble!"
+  ]
+ },
+ "free_end": {
+  "g": "f",
+  "t": [
+   "¡Se terminaron los giros gratis! Mirá todo lo que te llevaste."
+  ]
+ },
+ "tier0": {
+  "g": "f",
+  "t": [
+   "¡Pegaste! ¡Muy bien!",
+   "¡Eso! ¡Lindo premio!"
+  ]
+ },
+ "tier1": {
+  "g": "m",
+  "t": [
+   "¡Qué golazo! ¡Mirá lo que ganaste!",
+   "¡Tremendo! ¡Qué manera de ganar!"
+  ]
+ },
+ "tier2": {
+  "g": "f",
+  "t": [
+   "¡Estás on fire! ¡Es impresionante!"
+  ],
+  "s": [
+   "¡Estás on fáier! ¡Es impresionante!"
+  ]
+ },
+ "tier3": {
+  "g": "m",
+  "t": [
+   "¡Histórico! ¡Esto no se ve todos los días!"
+  ]
+ },
+ "maxwin": {
+  "g": "m",
+  "t": [
+   "¡La rompiste! ¡Premio máximo!"
+  ]
+ },
+ "nudge": {
+  "g": "f",
+  "t": [
+   "¡Tenés avances! Bajá los rodillos que quieras."
+  ]
+ },
+ "hold": {
+  "g": "m",
+  "t": [
+   "¡Podés retener! Elegí qué rodillos se quedan quietos."
+  ]
+ }
+}
