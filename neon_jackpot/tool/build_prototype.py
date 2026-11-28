@@ -3,7 +3,7 @@
 # estadísticas de docs/sim_*.txt + estilos, arte, audio y app.
 #   dart compile js -O2 -o docs/prototype/src/engine.js tool/js/engine_bridge.dart
 #   python3 tool/build_prototype.py
-import json, re
+import json, os, re
 SRC = "docs/prototype/src/"
 machines = ["neon_seven", "galaxy_coins", "cosmic_cascade", "dragon_jackpot", "triple_nova", "star_fruits"]
 configs = {m: json.load(open(f"assets/machines/{m}/math.json")) for m in machines}
@@ -28,6 +28,8 @@ out = (rd("shell.html")
        .replace("/*__STATS__*/", json.dumps(stats, ensure_ascii=False))
        .replace("/*__ART__*/", rd("art_base.js") + "\n" + rd("art_new.js"))
        .replace("/*__AUDIO__*/", rd("audio.js"))
+       .replace("/*__VOICE__*/", rd("voice.js"))
+       .replace("/*__SFX__*/", json.dumps(sorted(f[:-4] for f in os.listdir("docs/prototype/audio/sfx") if f.endswith(".mp3"))))
        .replace("/*__APP__*/", rd("app.js")))
 open("docs/prototype/neon_jackpot_prototype.html", "w").write(out)
 print(json.dumps(stats, ensure_ascii=False), f"{len(out)//1024} KB")

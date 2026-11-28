@@ -85,7 +85,7 @@ class MachineScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
                     switch (config) {
                       AsyncData(value: final c?) => _Paytable(config: c, color: main),
-                      AsyncData() => const _Notice('Rodillos y tabla de premios: etapa 3.'),
+                      AsyncData() => const _Notice('Esta máquina se está armando. ¡Ya viene!'),
                       AsyncError(:final error) => _Notice('Error al cargar la configuración: $error'),
                       _ => const Center(child: CircularProgressIndicator()),
                     },

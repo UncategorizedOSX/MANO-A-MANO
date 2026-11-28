@@ -87,8 +87,8 @@ class LobbyScreen extends ConsumerWidget {
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
                   child: Text(
-                    'Monedas virtuales sin valor económico. No se puede apostar dinero real '
-                    'ni canjear premios.',
+                    'Fichas virtuales sin valor real. Acá no se apuesta plata '
+                    'ni se canjean premios.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: NeonColors.textDim, fontSize: 11),
                   ),
@@ -143,7 +143,7 @@ class _Hero extends StatelessWidget {
           GoldText('JACKPOT', size: 40),
           SizedBox(height: 8),
           Text(
-            'Premios de hasta x1000 · Todas las máquinas abiertas',
+            'Premios de hasta x1000 · Todas las máquinas abiertas, sin vueltas',
             style: TextStyle(color: NeonColors.textDim, fontSize: 12),
           ),
         ],
