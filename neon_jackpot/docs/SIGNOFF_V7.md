@@ -13,7 +13,7 @@ Fecha: 2026-11-28 · Rama `ccr-3d5bab48-3te6b8`
 | STAR FRUITS | 103,9 % | 103,7 % | ±0,14 | PASS |
 | DRAGON JACKPOT | 107,9 % | 107,3 % | ±0,49 | PASS |
 | GALAXY COINS | 110,8 % | 111,1 % | ±0,69 | PASS |
-| COSMIC CASCADE | 112,2 % | 112,3 % (10 M; siguen corridas) | ±0,55 | PASS |
+| COSMIC CASCADE | 112,2 % | 112,4 % | ±0,32 | PASS |
 
 El prototipo muestra ahora la media de las 20 M rondas.
 
