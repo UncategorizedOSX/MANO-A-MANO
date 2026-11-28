@@ -29,7 +29,7 @@ const LINE_COLORS=['#ff3dcb','#3df2ff','#ffc94d','#7dff9b','#b04dff','#ff8a3d','
 /* =============== ESTADO =============== */
 const S={balance:20000000,betIdx:{},lines:{},busy:false,auto:false,turbo:false,machine:null,cat:'featured',
   before:null,after:null,delta:null,rounds:0,bet:0,won:0,best:0,bonuses:0,wheelAt:0,toldWheel:false,
-  nudge:null,holdAvail:false,held:null};
+  nudge:null,holdAvail:false,held:null,history:[],playedMs:0,careAt:0,holdAdvice:null};
 try{ S.wheelAt=+localStorage.getItem('nj-wheel')||0; }catch(e){}
 const WHEEL_MS=2*60*60*1000; // la rueda de fichas gratis se renueva cada 2 horas
 const fmt=n=>Math.round(n).toLocaleString('es-AR');
@@ -87,17 +87,18 @@ function renderLobby(){
       <div class="event"><b>Bonus</b><span class="num">${S.bonuses}</span>activados</div>
     </aside>
     <footer class="lbottom">
-      <button class="bbtn" id="bStats"><i>▤</i>Tu sesión</button>
+      <button class="bbtn" id="bStats"><i>▤</i>Tu sesión</button><button class="bbtn" id="bAI"><i>◈</i>IA</button>
       <div class="hourly"><div class="t"><b id="hTitle"></b><div class="bar"><div id="hBar"></div></div></div><span class="clock" id="hClock"></span><button class="pill" id="hClaim">GIRAR</button></div>
       <span class="disclaimer">Fichas virtuales sin valor real. Acá no se apuesta plata ni se canjean premios. Prototipo.</span>
     </footer></section>`;
   document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{ AU.init(); AU.click(); S.cat=b.dataset.cat; renderLobby(); });
   document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{ AU.init(); AU.chips(); haptic(15); const m=MB[t.dataset.id];
     if(CONFIGS[m.id]) enterMachine(t,m.id); else toast(`${m.name} se está armando. ¡Ya viene, con el mismo motor!`); });
-  $('#wheelBtn').onclick=chipWheel; $('#evWheel').onclick=chipWheel; $('#hClaim').onclick=chipWheel; $('#bStats').onclick=showStats;
+  $('#wheelBtn').onclick=chipWheel; $('#evWheel').onclick=chipWheel; $('#hClaim').onclick=chipWheel; $('#bStats').onclick=showStats; $('#bAI').onclick=showAI;
   const fl=$('#floor'); fl.addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&matchMedia('(orientation:landscape)').matches){ fl.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
   wireSound(); tickWheel(); lobbyTimer=setInterval(tickWheel,1000);
-  if(!wheelLeft()&&!S.toldWheel&&S.introDone){ S.toldWheel=true; setTimeout(()=>VOICE.say('wheel_ready'),900); }
+  if(!wheelLeft()&&!S.toldWheel&&S.introDone){ S.toldWheel=true; setTimeout(()=>HOST.react('wheel_ready','lobby'),900); }
+  markRecommendation();
 }
 function tickWheel(){ const left=wheelLeft(), t=$('#hTitle'); if(!t) return clearInterval(lobbyTimer); const ready=!left;
   t.textContent=ready?'¡La rueda de fichas está lista!':'Rueda de fichas gratis · cada 2 horas'; $('#hClock').textContent=ready?'¡YA!':clockTxt(left);
@@ -120,7 +121,7 @@ async function chipWheel(){
   let r=rngInt(100), idx=0; for(;idx<prizes.length;idx++){ if(r<weights[idx]) break; r-=weights[idx]; }
   await spinWheel({title:'RUEDA DE FICHAS',labels:prizes.map(compact),index:idx,result:`+${fmt(prizes[idx])} fichas`});
   S.wheelAt=Date.now(); try{ localStorage.setItem('nj-wheel',S.wheelAt); }catch(e){}
-  setBalance(S.balance+prizes[idx],true); coinShower(60); VOICE.say('wheel_win',{},true); renderLobby();
+  setBalance(S.balance+prizes[idx],true); coinShower(60); HOST.react('wheel_win','lobby'); renderLobby();
 }
 function showStats(){
   const o=document.createElement('div'); o.className='overlay';
@@ -133,7 +134,7 @@ function showStats(){
 let reelEls=[];
 function renderMachine(id){
   S.machine=id; S.auto=false; S.nudge=null; S.holdAvail=false; S.held=null; clearInterval(lobbyTimer); AU.playMusic(id);
-  if(S.introDone) setTimeout(()=>VOICE.say('enter_'+id),700);
+  if(S.introDone) setTimeout(()=>HOST.react('enter','base'),700);
   if(S.betIdx[id]==null) S.betIdx[id]=2;
   const c=C(), mi=MI(), ways=isWays(), classic=!!c.holdNudge;
   const wilds=c.symbols.filter(s=>s.kind==='wild'&&s.multiplier>1);
@@ -219,9 +220,10 @@ function clearHighlights(){ document.querySelectorAll('.cell,.wcell').forEach(c=
 /* --- botones bajo los rodillos (máquina de bar) --- */
 function renderReelButtons(){
   const host=$('#reelbtns'); if(!host) return; const n=C().reels;
-  if(S.nudge){ host.innerHTML=Array.from({length:n},(_,r)=>`<button class="rb" data-r="${r}" ${S.nudge.left?'':'disabled'}>▼ AVANZAR</button>`).join('');
+  if(S.nudge){ const adv=S.nudge.advice;
+    host.innerHTML=Array.from({length:n},(_,r)=>`<button class="rb ${adv&&adv.plan[r]>S.nudge.plan[r]?'suggest':''}" data-r="${r}" ${S.nudge.left?'':'disabled'}>▼ AVANZAR</button>`).join('');
     host.querySelectorAll('.rb').forEach(b=>b.onclick=()=>nudgeReel(+b.dataset.r)); }
-  else if(S.holdAvail){ host.innerHTML=Array.from({length:n},(_,r)=>`<button class="rb hold" data-r="${r}" aria-pressed="${!!S.held[r]}">RETENER</button>`).join('');
+  else if(S.holdAvail){ const sug=S.holdAdvice&&S.holdAdvice.held; host.innerHTML=Array.from({length:n},(_,r)=>`<button class="rb hold ${sug&&sug[r]?'suggest':''}" data-r="${r}" aria-pressed="${!!S.held[r]}">RETENER</button>`).join('');
     host.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{ const r=+b.dataset.r; S.held[r]=!S.held[r]; b.setAttribute('aria-pressed',S.held[r]); reelEls[r].classList.toggle('held',S.held[r]); AU.click(); }); }
   else host.innerHTML=Array.from({length:n},()=>`<button class="rb hold" disabled>RETENER</button>`).join('');
 }
@@ -236,6 +238,11 @@ function nudgeReel(r){
   $('#msg').innerHTML=`Avances restantes: <b>${nd.left}</b>. ${nd.left?'Tocá ▼ en el rodillo que quieras bajar, o GIRAR para terminar.':'¡Listo!'}`;
   renderReelButtons(); if(!nd.left) setTimeout(finishNudges,450);
 }
+async function autoNudge(){ // en AUTO se usa la sugerencia del asesor
+  const adv=S.nudge&&S.nudge.advice; if(!adv){ setTimeout(finishNudges,500); return; }
+  for(let r=0;r<adv.plan.length;r++) for(let k=0;k<adv.plan[r];k++){ await sleep(380); if(S.nudge&&S.nudge.left) nudgeReel(r); }
+  if(S.nudge) setTimeout(finishNudges,450);
+}
 async function finishNudges(){
   const nd=S.nudge; if(!nd) return; S.nudge=null; renderReelButtons();
   const res=E().nudge(nd.plan), bet=res.totalBet;
@@ -249,8 +256,8 @@ async function finishNudges(){
 /* --- rodillos de líneas --- */
 function spinReels(o,fast,held){
   const e=E(), strips=o.mode==='free'?e.free:e.base, n=strips.length, cell=parseFloat(getComputedStyle($('#cab')).getPropertyValue('--cell')), turbo=S.turbo||fast;
-  const k=id=>{ const kk=e.kind(id); return kk==='scatter'||kk==='bonus'; };
-  const hot=o.grid.slice(0,n-1).filter(col=>col.some(k)).length>=2;
+  const kinds=Object.fromEntries(Object.entries(e.sym).map(([k,v])=>[k,v.kind]));
+  const hot=!!(AI.call('anticipation',o.mode==='free'?'free':'base',{grid:o.grid,kinds})||{}).extendLast;
   return Promise.all(reelEls.map((el,r)=>new Promise(res=>{
     if(held&&held[r]){ res(); return; }
     const s=strips[r], extra=(hot&&r===n-1)?18:0, K=(turbo?8:14)+r*(turbo?3:5)+extra, stop=o.stops[r];
@@ -296,7 +303,7 @@ async function doSpin(){
   S.busy=true; updateControls(); clearHighlights();
   const held=(S.holdAvail&&S.held&&S.held.some(Boolean))?[...S.held]:null;
   const round=E().play(bpl(),lines(),held); // ronda atómica: en producción la resuelve el servidor
-  S.holdAvail=false; S.held=null; renderReelButtons();
+  S.holdAvail=false; S.held=null; S.holdAdvice=null; renderReelButtons();
   S.before=S.balance; setBalance(S.balance-bet);
   $('#ledger').innerHTML=`Apuesta <b class="down">−${fmt(bet)}</b>`; $('#win').textContent='0'; $('#winx').textContent=''; $('#msg').innerHTML='&nbsp;';
   AU.spin();
@@ -305,38 +312,64 @@ async function doSpin(){
   await spinReels(round.base,false,held);
   reelEls.forEach(el=>el.classList.remove('held'));
   await showWins(round.base,bet); await addWin(round.base.total);
-  if(round.wheel){ S.bonuses++; VOICE.say('wheel_bonus',{},true); const seg=C().bonus.segments, w=round.wheel;
+  if(round.wheel){ S.bonuses++; HOST.react('wheel','wheel'); const seg=C().bonus.segments, w=round.wheel;
     await spinWheel({title:'RUEDA BONUS',labels:seg.map(s=>'x'+s.multiplier),index:w.index,result:`x${w.mult} = ${fmt(w.amount)}`,auto:S.auto}); await addWin(w.amount); }
-  if(round.hold){ S.bonuses++; VOICE.say('coins_bonus',{},true); await playHoldWin(round.hold,bet,addWin); }
+  if(round.hold){ S.bonuses++; HOST.react('holdwin','holdwin'); await playHoldWin(round.hold,bet,addWin); }
   if(round.free.length){ S.bonuses++;
-    const cab=$('#cab'), c=C(), e=E(); AU.playMusic('bonus'); VOICE.say('free',{},true);
+    const cab=$('#cab'), c=C(), e=E(); AU.playMusic('bonus'); HOST.react('free','free');
     const ex=round.expanding;
     await banner(`${round.base.fsAwarded} GIROS GRATIS`,ex?`Símbolo expansivo: ${e.sym[ex].name}`:(c.freeSpins.multiplier>1?`Todos los premios x${c.freeSpins.multiplier}`:'¡A girar!'),ex?art(ex):null);
-    cab.classList.add('fs'); const chip=$('#chipFs'); chip.classList.add('hot'); setBgMode('free');
+    cab.classList.add('fs'); const chip=$('#chipFs'); chip.classList.add('hot'); setBgMode('free'); S.inFree=true;
     let left=round.base.fsAwarded, fsWin=0;
     for(const [i,f] of round.free.entries()){
       left--; chip.textContent=`GRATIS ${i+1} · QUEDAN ${left}${ex?' · '+e.sym[ex].name.toUpperCase():''}`;
       clearHighlights(); AU.spin(); await spinReels(f,true); await showWins(f,bet,ex); await addWin(f.total); fsWin+=f.total;
       if(f.fsAwarded){ left+=f.fsAwarded; await banner(`+${f.fsAwarded} GIROS`,'¡Se reactivan los giros gratis!'); }
     }
-    cab.classList.remove('fs'); chip.classList.remove('hot'); chip.textContent='GIROS GRATIS'+(c.freeSpins.multiplier>1?' x'+c.freeSpins.multiplier:''); setBgMode('base'); AU.playMusic(M());
+    cab.classList.remove('fs'); chip.classList.remove('hot'); chip.textContent='GIROS GRATIS'+(c.freeSpins.multiplier>1?' x'+c.freeSpins.multiplier:''); setBgMode('base'); AU.playMusic(M()); S.inFree=false;
     $('#msg').innerHTML=`¡Se terminaron los giros gratis! Jugaste <b>${round.free.length}</b> y te llevaste <b>${fmt(fsWin)}</b>`;
-    if(fsWin/bet<10) VOICE.say('free_end',{amount:fmt(fsWin)},true);
+    if(fsWin/bet<10) HOST.react('free_end','free');
   }
   if(round.capped) winEl.textContent=fmt(round.total);
   S.after=S.before-bet+round.total; S.delta=round.total-bet; S.rounds++; S.bet+=bet; S.won+=round.total; S.best=Math.max(S.best,round.total);
+  afterRound(round,bet,'base');
   if(round.capped||round.total/bet>=10) await bigWin(round.total,bet,round.capped);
   else if(!round.total && !round.nudges) $('#msg').innerHTML=`Esta no salió. Apuesta: ${fmt(bet)}.`;
   setBalance(S.after,round.total>0); updateLedger();
   S.busy=false;
   if(round.nudges>0){ // AVANCES: el jugador baja rodillos y el motor evalúa el resultado
-    S.nudge={left:round.nudges,plan:Array(C().reels).fill(0),stops:round.base.stops}; AU.shimmer(); haptic([20,30,20]);
-    $('#msg').innerHTML=`¡Tenés <b>${round.nudges} AVANCE${round.nudges>1?'S':''}</b>! Tocá ▼ para bajar un rodillo una posición.`; renderReelButtons(); updateControls(); VOICE.say('nudge');
-    if(S.auto) setTimeout(finishNudges,600); return; }
+    const advice=AI.call('playAdvisor','nudge',{machine:M(),kind:'nudge'});
+    S.nudge={left:round.nudges,plan:Array(C().reels).fill(0),stops:round.base.stops,advice}; AU.shimmer(); haptic([20,30,20]);
+    const tip=advice&&advice.win>0?` <span class="tip">Sugerencia: ${advice.plan.map((k,r)=>k?`rodillo ${r+1} ×${k}`:'').filter(Boolean).join(', ')} (+${fmt(advice.win)})</span>`:' <span class="tip">Esta vez ningún avance arma premio.</span>';
+    $('#msg').innerHTML=`¡Tenés <b>${round.nudges} AVANCE${round.nudges>1?'S':''}</b>! Tocá ▼ para bajar un rodillo.${tip}`; renderReelButtons(); updateControls(); HOST.react('nudge','nudge');
+    if(S.auto) autoNudge(); return; }
   if(round.holdOffered){ S.holdAvail=true; S.held=Array(C().reels).fill(false); AU.shimmer();
-    $('#msg').innerHTML='¡Podés <b>RETENER</b>! Elegí los rodillos que se quedan quietos en la próxima tirada.'; renderReelButtons(); VOICE.say('hold'); }
+    S.holdAdvice=AI.call('playAdvisor','nudge',{machine:M(),kind:'hold'});
+    const sug=S.holdAdvice&&S.holdAdvice.held; if(S.auto&&sug) S.held=[...sug];
+    $('#msg').innerHTML=`¡Podés <b>RETENER</b>! Elegí los rodillos que se quedan quietos en la próxima tirada.${sug?` <span class="tip">Sugerencia: retené ${sug.map((h,r)=>h?r+1:0).filter(Boolean).join(' y ')}</span>`:' <span class="tip">Esta vez conviene girar todo.</span>'}`;
+    renderReelButtons(); HOST.react('hold','nudge'); }
   updateControls();
   if(S.auto){ if(totalBet()>S.balance){ setAuto(false); return; } setTimeout(()=>{ if(S.auto&&M()) doSpin(); },S.turbo?150:450); }
+}
+
+function afterRound(round,bet,mode){
+  const now=performance.now(); if(S.lastSpinAt&&now-S.lastSpinAt<5*60*1000) S.playedMs+=now-S.lastSpinAt; S.lastSpinAt=now;
+  S.history.push({id:M(),bonus:!!(round.wheel||round.hold||(round.free&&round.free.length)),x:round.total/bet}); if(S.history.length>60) S.history.shift();
+  const care=AI.call('sessionCare',mode,{playedMs:S.playedMs,lastNotice:S.careAt});
+  if(care&&care.notify){ S.careAt=S.playedMs; toast(`Llevás ${care.minutes} minutos jugando. ¿Un cafecito y seguimos?`); }
+}
+function markRecommendation(){
+  const rec=AI.call('recommender','lobby',{history:S.history,machines:MACHINES}); if(!rec||!S.history.length) return;
+  const t=document.querySelector(`.tile[data-id="${rec.id}"]`); if(t&&!t.querySelector('.foryou')) t.insertAdjacentHTML('beforeend','<div class="foryou">PARA VOS</div>');
+}
+function showAI(){
+  const rows=AI.summary().sort((a,b)=>a.key.localeCompare(b.key));
+  const o=document.createElement('div'); o.className='overlay';
+  o.innerHTML=`<div class="sheet"><h3>DIAGNÓSTICO DE IA</h3><p>La IA sólo decide presentación y sugerencias; los premios los resuelve el motor antes de consultarla.</p>
+    <table><tr><td><b>Sistema:modo</b></td><td class="n">Llamadas</td><td class="n">Respaldo</td><td class="n">p50</td><td class="n">p95</td></tr>
+    ${rows.map(r=>`<tr><td>${r.key}</td><td class="n">${r.n}</td><td class="n">${(100*r.fallbackRate).toFixed(0)} %</td><td class="n">${r.p50.toFixed(1)} ms</td><td class="n">${r.p95.toFixed(1)} ms</td></tr>`).join('')||'<tr><td>Todavía no hay llamadas.</td></tr>'}</table>
+    <p>Últimos eventos: ${AI.log.slice(-8).map(e=>`${e.type} ${e.systemId||''}${e.audit?' · '+e.audit:''}`).join(' | ')||'—'}</p><button class="closebtn">Cerrar</button></div>`;
+  document.body.appendChild(o); o.querySelector('.closebtn').onclick=()=>o.remove();
 }
 
 /* --- bonus de monedas --- */
@@ -357,7 +390,7 @@ async function playHoldWin(hold,bet,addWin){
     for(const cn of st.newCoins){ place(cn,true); await sleep(220); }
     setLeft(st.left); if(st.newCoins.length) AU.play('bell',{vol:.45,rate:1.2}); await sleep(st.newCoins.length?650:450);
   }
-  if(hold.grand){ VOICE.say('grand',{},true); await banner('¡GRAND!',`¡Pantalla llena! +x${hw.grandMultiplier} tu apuesta`); }
+  if(hold.grand){ HOST.react('grand','holdwin'); await banner('¡GRAND!',`¡Pantalla llena! +x${hw.grandMultiplier} tu apuesta`); }
   $('#msg').innerHTML=`Bonus de monedas: <b>${hold.initial.length+hold.steps.reduce((a,s)=>a+s.newCoins.length,0)} monedas</b>${hold.grand?' + GRAND':''} = <b style="color:var(--gold)">${fmt(hold.amount)}</b>`;
   await addWin(hold.amount); await sleep(900);
   wrap.innerHTML=old; reelEls=Array.from({length:n},(_,r)=>$('#reel'+r)); sizeMachine(); fitCabinet();
@@ -413,15 +446,16 @@ async function doSpinWays(){
   let shown=0; const winEl=$('#win');
   const addWin=async amt=>{ if(!amt) return; const to=shown+amt; await animateNumber(winEl,shown,to,reduced?50:Math.min(1300,300+amt/bet*50),(v,k)=>{ if(Math.random()<.35) AU.coin(k); $('#winx').textContent='x'+(v/bet).toLocaleString('es-AR',{maximumFractionDigits:1}); }); shown=to; };
   await playWaysSpin(round.base,bet,addWin,false);
-  if(round.free.length){ S.bonuses++; const cab=$('#cab'), chip=$('#chipFs'); AU.playMusic('bonus'); VOICE.say('free',{},true);
+  if(round.free.length){ S.bonuses++; const cab=$('#cab'), chip=$('#chipFs'); AU.playMusic('bonus'); HOST.react('free','free');
     await banner(`¡${round.base.fsAwarded} GIROS GRATIS!`,'El multiplicador sube con cada cascada'); cab.classList.add('fs'); chip.classList.add('hot'); setBgMode('free');
     let left=round.base.fsAwarded, fsWin=0;
     for(const [i,f] of round.free.entries()){ left--; chip.textContent=`GRATIS ${i+1} · QUEDAN ${left}`; await playWaysSpin(f,bet,addWin,true); fsWin+=f.total;
       if(f.fsAwarded){ left+=f.fsAwarded; await banner(`+${f.fsAwarded} GIROS`,'¡Se reactivan los giros gratis!'); } }
     cab.classList.remove('fs'); chip.classList.remove('hot'); chip.textContent='GIROS GRATIS'; $('#chipMult').hidden=true; setBgMode('base'); AU.playMusic(M());
-    $('#msg').innerHTML=`¡Se terminaron los giros gratis! Jugaste <b>${round.free.length}</b> y te llevaste <b>${fmt(fsWin)}</b>`; if(fsWin/bet<10) VOICE.say('free_end',{amount:fmt(fsWin)},true); }
+    $('#msg').innerHTML=`¡Se terminaron los giros gratis! Jugaste <b>${round.free.length}</b> y te llevaste <b>${fmt(fsWin)}</b>`; if(fsWin/bet<10) HOST.react('free_end','free'); }
   if(round.capped) winEl.textContent=fmt(round.total);
   S.after=S.before-bet+round.total; S.delta=round.total-bet; S.rounds++; S.bet+=bet; S.won+=round.total; S.best=Math.max(S.best,round.total);
+  afterRound(round,bet,'cascade');
   if(round.capped||round.total/bet>=10) await bigWin(round.total,bet,round.capped); else if(!round.total) $('#msg').innerHTML=`Esta no salió. Apuesta: ${fmt(bet)}.`;
   setBalance(S.after,round.total>0); updateLedger(); S.busy=false; updateControls();
   if(S.auto){ if(totalBet()>S.balance){ setAuto(false); return; } setTimeout(()=>{ if(S.auto&&M()) doSpin(); },S.turbo?150:450); }
@@ -438,7 +472,7 @@ function bigWin(amount,bet,capped){
     o.innerHTML=`<div class="bigwin"><div class="neon" id="bwT">${TIERS[0][1]}</div><div class="goldtxt goldnum" id="bw">0</div><p id="bwX">x0</p><button class="pill" id="bwok">¡A COBRAR!</button></div>`;
     document.body.appendChild(o); $('.view').classList.add('shake'); setTimeout(()=>$('.view')?.classList.remove('shake'),500);
     AU.riser(); setTimeout(()=>AU.fanfare(),300); coinShower(40); haptic([60,40,120]);
-    VOICE.say(capped?'maxwin':'tier'+Math.max(0,finalTier),{},true);
+    HOST.react('win',isWays()?'cascade':(S.inFree?'free':'base'),{x:capped?1000:finalX});
     let tier=0; const el=o.querySelector('#bw'); const dur=reduced?60:(S.auto||S.turbo?1600:2200+finalTier*1100);
     animateNumber(el,0,amount,dur,v=>{ const x=v/bet; o.querySelector('#bwX').textContent='x'+x.toLocaleString('es-AR',{maximumFractionDigits:1})+' tu apuesta';
       if(Math.random()<.4) AU.coin(Math.min(1,x/finalX));
@@ -563,7 +597,7 @@ function intro(){
     const greet=VOICE.say('greet',{},true);
     await Promise.race([greet,new Promise(r=>setTimeout(r,6500))]);
     o.classList.add('open'); AU.play('chime',{vol:.5}); AU.chips();
-    setTimeout(()=>{ o.remove(); S.introDone=true; if(!M()) setTimeout(()=>VOICE.say(wheelLeft()?'lobby':'wheel_ready',{},true),600); S.toldWheel=true; },1300); };
+    setTimeout(()=>{ o.remove(); S.introDone=true; if(!M()) setTimeout(()=>HOST.react(wheelLeft()?'lobby':'wheel_ready','lobby'),600); S.toldWheel=true; },1300); };
   $('#ienter').onclick=go;
 }
 /* =============== RUTAS =============== */

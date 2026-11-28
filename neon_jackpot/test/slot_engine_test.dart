@@ -197,6 +197,44 @@ void main() {
         expect(r.totalWin, lessThanOrEqualTo(r.totalBet * c.maxWinMultiplier));
       }
     });
+
+    test('Asesor: el plan de avances sugerido es el mejor posible', () {
+      final c = _load('star_fruits');
+      final e = SpinEngine(c);
+      final adv = Advisor(e);
+      final rng = SeededSlotRng(21);
+      var checked = 0;
+      while (checked < 30) {
+        final r = e.playRound(betPerLine: c.betPerLineLevels.first, lines: 5, rng: rng);
+        if (r.nudgesAwarded == 0) continue;
+        checked++;
+        final a = adv.bestNudges(r);
+        expect(e.applyNudges(r, a.plan).totalWin, a.win);
+        for (var k = 0; k <= r.nudgesAwarded; k++) {
+          final plan = [k, 0, 0];
+          expect(e.applyNudges(r, plan).totalWin, lessThanOrEqualTo(a.win));
+        }
+      }
+    });
+
+    test('Asesor: sólo sugiere retener si mejora el valor esperado', () {
+      final c = _load('star_fruits');
+      final e = SpinEngine(c);
+      final adv = Advisor(e);
+      final rng = SeededSlotRng(5);
+      var checked = 0;
+      while (checked < 20) {
+        final r = e.playRound(betPerLine: c.betPerLineLevels.first, lines: 5, rng: rng);
+        if (!r.holdOffered) continue;
+        checked++;
+        final h = adv.bestHold(r);
+        if (h.held == null) {
+          expect(h.expected, h.baseline);
+        } else {
+          expect(h.expected, greaterThan(h.baseline));
+        }
+      }
+    });
   });
 }
 

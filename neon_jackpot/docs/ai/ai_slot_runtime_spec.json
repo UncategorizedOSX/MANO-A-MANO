@@ -1,0 +1,62 @@
+{
+  "name": "NEON JACKPOT — runtime de IA de presentación y asistencia",
+  "version": "1.0.0",
+  "modes": [
+    {"id": "lobby", "description": "Salón: recomendaciones, rueda de fichas, cuidado de sesión", "fallback": "orden destacado fijo, sin avisos de voz"},
+    {"id": "base", "description": "Tirada normal de una máquina de líneas", "fallback": "sin anticipación; frases de la tabla fija"},
+    {"id": "free", "description": "Giros gratis (líneas o expansivo)", "fallback": "sin anticipación; frases de la tabla fija"},
+    {"id": "holdwin", "description": "Bonus de monedas que se fijan y re-giran", "fallback": "frases de la tabla fija"},
+    {"id": "wheel", "description": "Rueda bonus", "fallback": "frases de la tabla fija"},
+    {"id": "cascade", "description": "Formas + cascadas (COSMIC CASCADE)", "fallback": "frases de la tabla fija"},
+    {"id": "nudge", "description": "Avances y retener (STAR FRUITS)", "fallback": "sin sugerencia; el jugador decide solo y AUTO no usa avances"}
+  ],
+  "aiSystems": [
+    {"id": "hostDirector", "modelId": "host-director-v1", "modes": ["lobby", "base", "free", "holdwin", "wheel", "cascade", "nudge"], "maxLatencyMs": 8,
+     "stage": "post-resolución: después de que el motor resolvió la ronda", "output": "frase de la locutora, intensidad y si habla o calla", "payoutImpact": "ninguno"},
+    {"id": "playAdvisor", "modelId": "ev-solver-v1", "modes": ["nudge"], "maxLatencyMs": 250,
+     "stage": "post-resolución: con avances o retener ya otorgados", "output": "plan de avances / rodillos a retener sugeridos", "payoutImpact": "ninguno: el resultado de cada plan lo calcula el motor; la sugerencia es la estrategia con la que se publica el RTP"},
+    {"id": "anticipation", "modelId": "anticipation-v1", "modes": ["base", "free"], "maxLatencyMs": 4,
+     "stage": "presentación del giro, con la grilla final ya conocida", "output": "extender o no el giro del último rodillo", "payoutImpact": "ninguno; sólo si hay 2+ símbolos de bonus visibles (sin casi-premios falsos)"},
+    {"id": "recommender", "modelId": "recommender-v1", "modes": ["lobby"], "maxLatencyMs": 10,
+     "stage": "al dibujar el lobby", "output": "máquina sugerida (cinta PARA VOS)", "payoutImpact": "ninguno"},
+    {"id": "sessionCare", "modelId": "session-care-v1", "modes": ["lobby", "base", "cascade"], "maxLatencyMs": 4,
+     "stage": "fin de cada ronda", "output": "aviso amable de tiempo jugado cada 30 minutos", "payoutImpact": "ninguno"}
+  ],
+  "models": [
+    {"id": "host-director-v1", "provider": "local-rules", "purpose": "elige frase e intensidad según premio, modo, racha y frecuencia reciente", "fallbackModelId": "host-tiers-v0"},
+    {"id": "host-tiers-v0", "provider": "local-table", "purpose": "tabla fija de frases por tamaño de premio", "fallbackModelId": null},
+    {"id": "ev-solver-v1", "provider": "neon-engine (motor Dart compilado a JS)", "purpose": "mejor jugada exacta de avances y valor esperado exacto de retener", "fallbackModelId": null},
+    {"id": "anticipation-v1", "provider": "local-rules", "purpose": "anticipación honesta del último rodillo", "fallbackModelId": null},
+    {"id": "recommender-v1", "provider": "local-rules", "purpose": "afinidad por mecánica según la sesión", "fallbackModelId": null},
+    {"id": "session-care-v1", "provider": "local-rules", "purpose": "aviso de tiempo jugado", "fallbackModelId": null}
+  ],
+  "runtime": {
+    "tickIntegration": "Sincrónico y post-resolución: AI.call(sistema, modo, entrada) se invoca después de engine.play(); la ronda y el saldo ya están fijados. Las salidas temporales (voz) pasan por una cola acotada.",
+    "fallbackPolicy": "Cadena de modelos (fallbackModelId) y luego respaldo determinista del sistema. Se usa respaldo si el modelo lanza error, devuelve null, excede maxLatencyMs o se lo invoca en un modo no soportado.",
+    "maxQueueDepth": 2,
+    "timeoutPolicy": "Presupuesto por sistema (maxLatencyMs). Una salida que llega tarde se descarta.",
+    "retryPolicy": "Sin reintentos dentro de la misma ronda: se pasa al siguiente modelo de la cadena o al respaldo."
+  },
+  "safety": {
+    "deterministicFallback": true,
+    "payoutCriticalPath": "SpinEngine/WaysEngine (Dart). La IA recibe la ronda resuelta y no puede modificar grilla, premios ni saldo.",
+    "failureModes": [
+      {"id": "model-error", "detection": "excepción en run()", "mitigation": "siguiente modelo de la cadena o respaldo; evento ai.error"},
+      {"id": "model-timeout", "detection": "latencia > maxLatencyMs", "mitigation": "se descarta la salida; respaldo; evento ai.timeout"},
+      {"id": "unsupported-mode", "detection": "modo fuera de la lista del sistema", "mitigation": "respaldo inmediato; evento ai.fallback"},
+      {"id": "voice-queue-overflow", "detection": "cola de voz llena (2)", "mitigation": "se descarta la frase más vieja; evento ai.drop"},
+      {"id": "advisor-unavailable", "detection": "no hay ronda con avances/retener", "mitigation": "sin sugerencia; el jugador decide"}
+    ],
+    "playerProtection": [
+      "No se festejan como victoria premios menores a la apuesta",
+      "No hay anticipación sin 2+ símbolos de bonus reales",
+      "Aviso de tiempo jugado cada 30 minutos, sin bloquear ni presionar"
+    ]
+  },
+  "telemetry": {
+    "events": ["ai.request", "ai.response", "ai.fallback", "ai.timeout", "ai.error", "ai.drop"],
+    "metrics": ["latencia p50/p95 por sistema y modo", "tasa de respaldo por sistema y modo", "timeouts por sistema", "errores por sistema"],
+    "auditMarkers": "cada ai.response lleva 'audit' (p. ej. 'win:tier1:habla', 'plan 010 gana 40000')",
+    "surface": "panel DIAGNÓSTICO DE IA en el lobby (botón IA)"
+  }
+}

@@ -6,12 +6,14 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
+import 'package:neon_jackpot/slot_engine/advisor.dart';
 import 'package:neon_jackpot/slot_engine/model/slot_config.dart';
 import 'package:neon_jackpot/slot_engine/model/spin_result.dart';
 import 'package:neon_jackpot/slot_engine/rng.dart';
 import 'package:neon_jackpot/slot_engine/spin_engine.dart';
 
 final _engines = <String, GameEngine>{};
+final _advisors = <String, Advisor>{};
 final _last = <String, RoundResult>{};
 final _rng = SecureSlotRng();
 
@@ -55,9 +57,23 @@ String _nudge(String id, String planJson) {
   final prev = _last[id];
   if (prev == null || prev.nudgesAwarded == 0) throw StateError('no hay avances disponibles');
   final r = e.applyNudges(prev, (jsonDecode(planJson) as List).cast<int>());
-  _last[id] = r.copyWith(); // los avances se consumen una sola vez
-  _last.remove(id);
+  _last.remove(id); // los avances se consumen una sola vez
   return jsonEncode(r.toJson());
+}
+
+Advisor _advisor(String id) => _advisors.putIfAbsent(id, () => Advisor(_engines[id]! as SpinEngine));
+
+/// Sugerencias del asesor sobre la última ronda (no cambian ningún resultado).
+String _adviseNudge(String id) {
+  final r = _last[id];
+  if (r == null || r.nudgesAwarded == 0) return 'null';
+  return jsonEncode(_advisor(id).bestNudges(r).toJson());
+}
+
+String _adviseHold(String id) {
+  final r = _last[id];
+  if (r == null || !r.holdOffered) return 'null';
+  return jsonEncode(_advisor(id).bestHold(r).toJson());
 }
 
 void main() {
@@ -74,5 +90,7 @@ void main() {
     held?.toDart,
   ).toJS).toJS;
   api['nudge'] = ((JSString id, JSString plan) => _nudge(id.toDart, plan.toDart).toJS).toJS;
+  api['adviseNudge'] = ((JSString id) => _adviseNudge(id.toDart).toJS).toJS;
+  api['adviseHold'] = ((JSString id) => _adviseHold(id.toDart).toJS).toJS;
   globalContext['NJEngine'] = api;
 }

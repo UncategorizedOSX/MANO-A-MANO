@@ -292,3 +292,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .subtitle.out{opacity:0;transition:opacity .5s}
 @keyframes subin{from{opacity:0;transform:translate(-50%,10px)}}
 .view.zoomin{transition:transform .38s cubic-bezier(.6,0,.9,.6),opacity .38s,filter .38s;transform:scale(1.9);opacity:0;filter:blur(6px)}
+
+/* ---------- IA: sugerencias y recomendación ---------- */
+.rb.suggest{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 16px var(--cyan),0 3px 0 #6a4a00;animation:pulse 1s infinite alternate}
+.tip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;background:rgba(61,242,255,.15);border:1px solid rgba(61,242,255,.6);color:var(--cyan);font-weight:700}
+.tile .foryou{position:absolute;left:-30px;top:16px;transform:rotate(-35deg);padding:3px 34px;background:linear-gradient(90deg,var(--cyan),#2a8cff);color:#001a2a;font:900 10px var(--f-body);letter-spacing:.1em;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.5)}

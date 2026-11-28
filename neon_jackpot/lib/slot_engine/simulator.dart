@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'advisor.dart';
 import 'model/slot_config.dart';
 import 'model/spin_result.dart';
 import 'rng.dart';
@@ -130,17 +131,17 @@ class Simulator {
   /// calculado exactamente recorriendo el rodillo libre).
   static SimulationReport _runClassic(SlotConfig config, int rounds, int lines, int bet, SlotRng rng) {
     final engine = SpinEngine(config);
+    final advisor = Advisor(engine);
     final report = SimulationReport(
       config,
       rounds,
       lines,
-      note: 'Estrategia: avances óptimos y retención recomendada (par de mayor valor esperado).',
+      note: 'Estrategia: avances óptimos y retención recomendada (Advisor, el mismo que sugiere en el juego).',
     );
-    final baseEv = expectedBaseWin(engine, bet, lines);
     RoundResult? prev;
     for (var i = 0; i < rounds; i++) {
       List<bool>? held;
-      if (prev != null && prev.holdOffered) held = bestHold(engine, prev, baseEv);
+      if (prev != null && prev.holdOffered) held = advisor.bestHold(prev).held;
       var r = engine.playRound(
         betPerLine: bet,
         lines: lines,
@@ -148,75 +149,10 @@ class Simulator {
         held: held,
         heldStops: held == null ? null : prev!.base.stops,
       );
-      if (r.nudgesAwarded > 0) r = engine.applyNudges(r, bestNudges(engine, r));
+      if (r.nudgesAwarded > 0) r = engine.applyNudges(r, advisor.bestNudges(r).plan);
       report.add(r);
       prev = r;
     }
     return report;
-  }
-
-  /// Valor esperado exacto de una jugada base sin retener.
-  static double expectedBaseWin(SpinEngine e, int bet, int lines) {
-    final s = e.config.baseStrips;
-    var sum = 0, n = 0;
-    void rec(int r, List<int> stops) {
-      if (r == s.length) {
-        sum += e.evaluate(mode: SpinMode.base, stops: stops, betPerLine: bet, lines: lines).total;
-        n++;
-        return;
-      }
-      for (var i = 0; i < s[r].length; i++) {
-        rec(r + 1, [...stops, i]);
-      }
-    }
-
-    rec(0, []);
-    return sum / n;
-  }
-
-  /// Retención recomendada: el par de rodillos cuyo valor esperado (girando
-  /// el tercero) supera al de una jugada normal; si ninguno, no retiene.
-  static List<bool>? bestHold(SpinEngine e, RoundResult prev, double baseEv) {
-    final n = e.config.reels;
-    List<bool>? best;
-    var bestEv = baseEv;
-    for (var free = 0; free < n; free++) {
-      final strip = e.config.baseStrips[free];
-      var sum = 0;
-      for (var i = 0; i < strip.length; i++) {
-        final stops = [...prev.base.stops];
-        stops[free] = i;
-        sum += e.evaluate(mode: SpinMode.base, stops: stops, betPerLine: prev.betPerLine, lines: prev.lines).total;
-      }
-      final ev = sum / strip.length;
-      if (ev > bestEv) {
-        bestEv = ev;
-        best = [for (var r = 0; r < n; r++) r != free];
-      }
-    }
-    return best;
-  }
-
-  /// Avances óptimos: prueba todas las formas de repartirlos.
-  static List<int> bestNudges(SpinEngine e, RoundResult r) {
-    final n = e.config.reels;
-    var best = List.filled(n, 0);
-    var bestWin = 0;
-    void rec(int reel, int left, List<int> plan) {
-      if (reel == n) {
-        final w = e.applyNudges(r, plan).totalWin;
-        if (w > bestWin) {
-          bestWin = w;
-          best = [...plan];
-        }
-        return;
-      }
-      for (var k = 0; k <= left; k++) {
-        rec(reel + 1, left - k, [...plan, k]);
-      }
-    }
-
-    rec(0, r.nudgesAwarded, []);
-    return best;
   }
 }
