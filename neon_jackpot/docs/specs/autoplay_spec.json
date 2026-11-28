@@ -1,0 +1,38 @@
+{
+ "name": "NEON JACKPOT — juego automático",
+ "limits": {
+  "minSpins": 10,
+  "maxSpins": 100,
+  "options": [
+   10,
+   25,
+   50,
+   100
+  ]
+ },
+ "stopConditions": [
+  "manual (PARAR siempre gana)",
+  "bonus (giros gratis, rueda o monedas) — activado por defecto",
+  "premio único de x50 o más — activado por defecto",
+  "saldo por debajo del límite elegido (25 % o 50 % del saldo inicial)",
+  "saldo insuficiente para la próxima tirada",
+  "tiradas agotadas"
+ ],
+ "ui": {
+  "spinButtonStates": [
+   "GIRAR",
+   "PARAR"
+  ],
+  "showRemainingSpins": true,
+  "speedChangeAllowed": true
+ },
+ "confirmation": {
+  "required": true,
+  "showsCost": true,
+  "costText": "Apuesta por tirada y total máximo de las tiradas elegidas"
+ },
+ "accessibility": {
+  "reducedMotion": "respeta el movimiento reducido del sistema"
+ },
+ "decisions": "Con avances usa la jugada del asesor; RETENER usa la sugerencia del asesor."
+}

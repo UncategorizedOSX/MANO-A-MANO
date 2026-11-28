@@ -1,0 +1,120 @@
+{
+ "name": "NEON SEVEN",
+ "initialState": "base",
+ "states": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "wheel"
+  },
+  {
+   "name": "free_spins"
+  },
+  {
+   "name": "round_end",
+   "terminal": true
+  }
+ ],
+ "events": [
+  "spin",
+  "bonus3",
+  "scatter3",
+  "wheel_done",
+  "fs_retrigger",
+  "fs_end",
+  "no_feature",
+  "cap_reached"
+ ],
+ "transitions": [
+  {
+   "from": "base",
+   "event": "bonus3",
+   "to": "wheel"
+  },
+  {
+   "from": "base",
+   "event": "scatter3",
+   "to": "free_spins"
+  },
+  {
+   "from": "base",
+   "event": "no_feature",
+   "to": "round_end"
+  },
+  {
+   "from": "wheel",
+   "event": "wheel_done",
+   "to": "free_spins"
+  },
+  {
+   "from": "wheel",
+   "event": "no_feature",
+   "to": "round_end"
+  },
+  {
+   "from": "free_spins",
+   "event": "fs_retrigger",
+   "to": "free_spins"
+  },
+  {
+   "from": "free_spins",
+   "event": "fs_end",
+   "to": "round_end"
+  },
+  {
+   "from": "free_spins",
+   "event": "cap_reached",
+   "to": "round_end"
+  }
+ ],
+ "mechanics": [
+  {
+   "name": "Rueda bonus",
+   "triggerEvent": "bonus3",
+   "entryState": "base",
+   "targetState": "wheel",
+   "actions": [
+    {
+     "type": "trigger_bonus",
+     "value": "rueda x5–x1000"
+    },
+    {
+     "type": "payout"
+    }
+   ],
+   "id": "rueda_bonus"
+  },
+  {
+   "name": "Giros gratis x3",
+   "triggerEvent": "scatter3",
+   "entryState": "base",
+   "targetState": "free_spins",
+   "actions": [
+    {
+     "type": "award_spins",
+     "value": "10/15/25"
+    },
+    {
+     "type": "set_multiplier",
+     "value": 3
+    }
+   ],
+   "id": "giros_gratis_x3"
+  },
+  {
+   "name": "Reactivación",
+   "triggerEvent": "fs_retrigger",
+   "entryState": "free_spins",
+   "targetState": "free_spins",
+   "actions": [
+    {
+     "type": "award_spins",
+     "value": "10/15/25",
+     "cap": 150
+    }
+   ],
+   "id": "reactivacion"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "name": "STAR FRUITS",
+ "initialState": "base",
+ "states": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "nudge"
+  },
+  {
+   "name": "hold_armed"
+  },
+  {
+   "name": "round_end",
+   "terminal": true
+  }
+ ],
+ "events": [
+  "no_win_nudges",
+  "nudges_used",
+  "hold_offered",
+  "held_spin",
+  "settle"
+ ],
+ "transitions": [
+  {
+   "from": "base",
+   "event": "no_win_nudges",
+   "to": "nudge"
+  },
+  {
+   "from": "nudge",
+   "event": "nudges_used",
+   "to": "round_end"
+  },
+  {
+   "from": "base",
+   "event": "hold_offered",
+   "to": "hold_armed"
+  },
+  {
+   "from": "hold_armed",
+   "event": "held_spin",
+   "to": "round_end"
+  },
+  {
+   "from": "base",
+   "event": "settle",
+   "to": "round_end"
+  }
+ ],
+ "mechanics": [
+  {
+   "name": "Avances",
+   "triggerEvent": "no_win_nudges",
+   "entryState": "base",
+   "targetState": "nudge",
+   "actions": [
+    {
+     "type": "grant_respins",
+     "value": "1–3 avances, sólo tras una jugada sin premio"
+    },
+    {
+     "type": "payout"
+    }
+   ],
+   "id": "avances"
+  },
+  {
+   "name": "Retener",
+   "triggerEvent": "hold_offered",
+   "entryState": "base",
+   "targetState": "hold_armed",
+   "actions": [
+    {
+     "type": "grant_respins",
+     "value": "rodillos retenidos no giran; un solo uso"
+    }
+   ],
+   "id": "retener"
+  }
+ ]
+}

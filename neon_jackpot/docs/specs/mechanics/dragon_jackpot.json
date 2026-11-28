@@ -1,0 +1,83 @@
+{
+ "name": "DRAGON JACKPOT",
+ "initialState": "base",
+ "states": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "free_spins"
+  },
+  {
+   "name": "round_end",
+   "terminal": true
+  }
+ ],
+ "events": [
+  "scatter3",
+  "fs_retrigger",
+  "fs_end",
+  "no_feature",
+  "cap_reached"
+ ],
+ "transitions": [
+  {
+   "from": "base",
+   "event": "scatter3",
+   "to": "free_spins"
+  },
+  {
+   "from": "base",
+   "event": "no_feature",
+   "to": "round_end"
+  },
+  {
+   "from": "free_spins",
+   "event": "fs_retrigger",
+   "to": "free_spins"
+  },
+  {
+   "from": "free_spins",
+   "event": "fs_end",
+   "to": "round_end"
+  },
+  {
+   "from": "free_spins",
+   "event": "cap_reached",
+   "to": "round_end"
+  }
+ ],
+ "mechanics": [
+  {
+   "name": "Giros gratis con símbolo expansivo",
+   "triggerEvent": "scatter3",
+   "entryState": "base",
+   "targetState": "free_spins",
+   "actions": [
+    {
+     "type": "award_spins",
+     "value": 10
+    },
+    {
+     "type": "transform_symbol",
+     "value": "un símbolo elegido se expande por rodillos completos y paga en todas las líneas"
+    }
+   ],
+   "id": "giros_gratis_con_simbolo_expansivo"
+  },
+  {
+   "name": "Reactivación",
+   "triggerEvent": "fs_retrigger",
+   "entryState": "free_spins",
+   "targetState": "free_spins",
+   "actions": [
+    {
+     "type": "award_spins",
+     "value": 10,
+     "cap": 100
+    }
+   ],
+   "id": "reactivacion"
+  }
+ ]
+}

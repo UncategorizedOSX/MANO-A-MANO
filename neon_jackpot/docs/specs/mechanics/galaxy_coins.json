@@ -1,0 +1,94 @@
+{
+ "name": "GALAXY COINS",
+ "initialState": "base",
+ "states": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "hold_win"
+  },
+  {
+   "name": "round_end",
+   "terminal": true
+  }
+ ],
+ "events": [
+  "coins6",
+  "new_coin",
+  "respins_out",
+  "screen_full",
+  "no_feature"
+ ],
+ "transitions": [
+  {
+   "from": "base",
+   "event": "coins6",
+   "to": "hold_win"
+  },
+  {
+   "from": "base",
+   "event": "no_feature",
+   "to": "round_end"
+  },
+  {
+   "from": "hold_win",
+   "event": "new_coin",
+   "to": "hold_win"
+  },
+  {
+   "from": "hold_win",
+   "event": "respins_out",
+   "to": "round_end"
+  },
+  {
+   "from": "hold_win",
+   "event": "screen_full",
+   "to": "round_end"
+  }
+ ],
+ "mechanics": [
+  {
+   "name": "Bonus de monedas",
+   "triggerEvent": "coins6",
+   "entryState": "base",
+   "targetState": "hold_win",
+   "actions": [
+    {
+     "type": "grant_respins",
+     "value": 3
+    },
+    {
+     "type": "collect_values"
+    }
+   ],
+   "id": "bonus_de_monedas"
+  },
+  {
+   "name": "Moneda nueva",
+   "triggerEvent": "new_coin",
+   "entryState": "hold_win",
+   "targetState": "hold_win",
+   "actions": [
+    {
+     "type": "grant_respins",
+     "value": "vuelve a 3"
+    }
+   ],
+   "id": "moneda_nueva"
+  },
+  {
+   "name": "GRAND",
+   "triggerEvent": "screen_full",
+   "entryState": "hold_win",
+   "targetState": "round_end",
+   "actions": [
+    {
+     "type": "payout",
+     "value": "x1000 + monedas"
+    }
+   ],
+   "id": "grand"
+  }
+ ]
+}

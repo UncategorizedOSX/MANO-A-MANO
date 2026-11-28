@@ -1,0 +1,238 @@
+{
+ "name": "NEON JACKPOT — línea de tiempo de la ronda",
+ "states": [
+  "idle",
+  "spinning",
+  "settle",
+  "winShow",
+  "bigWin",
+  "feature"
+ ],
+ "events": [
+  "spin",
+  "reelsStopped",
+  "winFound",
+  "bigWinFound",
+  "featureTriggered",
+  "noWin",
+  "dismiss",
+  "featureEnd"
+ ],
+ "transitions": [
+  {
+   "from": "idle",
+   "event": "spin",
+   "to": "spinning"
+  },
+  {
+   "from": "spinning",
+   "event": "reelsStopped",
+   "to": "settle"
+  },
+  {
+   "from": "settle",
+   "event": "winFound",
+   "to": "winShow"
+  },
+  {
+   "from": "settle",
+   "event": "noWin",
+   "to": "idle"
+  },
+  {
+   "from": "winShow",
+   "event": "bigWinFound",
+   "to": "bigWin"
+  },
+  {
+   "from": "winShow",
+   "event": "featureTriggered",
+   "to": "feature"
+  },
+  {
+   "from": "winShow",
+   "event": "dismiss",
+   "to": "idle"
+  },
+  {
+   "from": "bigWin",
+   "event": "dismiss",
+   "to": "idle"
+  },
+  {
+   "from": "feature",
+   "event": "featureEnd",
+   "to": "winShow"
+  }
+ ],
+ "timelines": [
+  {
+   "event": "spin",
+   "fromState": "idle",
+   "toState": "spinning",
+   "steps": [
+    {
+     "id": "lever",
+     "target": "sfx.switch",
+     "startMs": 0,
+     "durationMs": 120,
+     "easing": "linear"
+    },
+    {
+     "id": "reels",
+     "target": "reels",
+     "startMs": 0,
+     "durationMs": 760,
+     "easing": "easeOut"
+    },
+    {
+     "id": "ticks",
+     "target": "sfx.tick",
+     "startMs": 50,
+     "durationMs": 900,
+     "easing": "linear"
+    }
+   ]
+  },
+  {
+   "event": "reelsStopped",
+   "fromState": "spinning",
+   "toState": "settle",
+   "steps": [
+    {
+     "id": "bounce",
+     "target": "reels",
+     "startMs": 0,
+     "durationMs": 180,
+     "easing": "backOut"
+    },
+    {
+     "id": "thud",
+     "target": "sfx.stop",
+     "startMs": 0,
+     "durationMs": 160,
+     "easing": "linear"
+    }
+   ]
+  },
+  {
+   "event": "winFound",
+   "fromState": "settle",
+   "toState": "winShow",
+   "steps": [
+    {
+     "id": "cells",
+     "target": "cell.win",
+     "startMs": 0,
+     "durationMs": 500,
+     "easing": "easeInOut"
+    },
+    {
+     "id": "lines",
+     "target": "paylines",
+     "startMs": 0,
+     "durationMs": 1000,
+     "easing": "linear"
+    },
+    {
+     "id": "sparks",
+     "target": "fx.sparks",
+     "startMs": 60,
+     "durationMs": 700,
+     "easing": "easeOut"
+    },
+    {
+     "id": "float",
+     "target": "floatwin",
+     "startMs": 120,
+     "durationMs": 1400,
+     "easing": "easeOut"
+    },
+    {
+     "id": "count",
+     "target": "winmeter",
+     "startMs": 200,
+     "durationMs": 1500,
+     "easing": "easeOut"
+    }
+   ]
+  },
+  {
+   "event": "bigWinFound",
+   "fromState": "winShow",
+   "toState": "bigWin",
+   "steps": [
+    {
+     "id": "shake",
+     "target": "view",
+     "startMs": 0,
+     "durationMs": 500,
+     "easing": "elasticOut"
+    },
+    {
+     "id": "riser",
+     "target": "sfx.swell",
+     "startMs": 0,
+     "durationMs": 1600,
+     "easing": "linear"
+    },
+    {
+     "id": "rays",
+     "target": "overlay.rays",
+     "startMs": 100,
+     "durationMs": 9000,
+     "easing": "linear"
+    },
+    {
+     "id": "rollup",
+     "target": "bigwin.amount",
+     "startMs": 300,
+     "durationMs": 2200,
+     "easing": "easeOut"
+    },
+    {
+     "id": "voice",
+     "target": "host.voice",
+     "startMs": 350,
+     "durationMs": 3000,
+     "easing": "linear"
+    }
+   ]
+  },
+  {
+   "event": "featureTriggered",
+   "fromState": "winShow",
+   "toState": "feature",
+   "steps": [
+    {
+     "id": "banner",
+     "target": "overlay.banner",
+     "startMs": 0,
+     "durationMs": 1700,
+     "easing": "backOut"
+    },
+    {
+     "id": "music",
+     "target": "music.bonus",
+     "startMs": 0,
+     "durationMs": 1800,
+     "easing": "easeInOut"
+    }
+   ]
+  },
+  {
+   "event": "dismiss",
+   "fromState": "bigWin",
+   "toState": "idle",
+   "steps": [
+    {
+     "id": "fade",
+     "target": "overlay",
+     "startMs": 0,
+     "durationMs": 300,
+     "easing": "easeIn"
+    }
+   ]
+  }
+ ]
+}

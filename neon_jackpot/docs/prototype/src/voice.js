@@ -3,10 +3,11 @@
 // Mientras tanto se usa la voz del sistema en español, eligiendo es-AR si el teléfono la tiene.
 const VOICE_LINES=/*__VOICELINES__*/;
 const VOICE_FILES=/*__VOICEFILES__*/; // grabaciones generadas con tool/build_voices.py
-const VOICE={on:true,last:0,buf:{},voices:[],
+const VOICE={on:true,dir:'voice',last:0,buf:{},voices:[],
+  setDir(d){ if(d!==this.dir){ this.dir=d; this.buf={}; this.preload(); } },
   init(){ if('speechSynthesis' in window){ const load=()=>{ this.voices=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)); }; load(); speechSynthesis.onvoiceschanged=load; } },
   async load(name){ if(this.buf[name]||!AU.ctx) return this.buf[name];
-    try{ const r=await fetch(`audio/voice/${name}.mp3`); this.buf[name]=await AU.ctx.decodeAudioData(await r.arrayBuffer()); }catch(e){} return this.buf[name]; },
+    try{ const r=await fetch(`audio/${this.dir}/${name}.mp3`); this.buf[name]=await AU.ctx.decodeAudioData(await r.arrayBuffer()); }catch(e){} return this.buf[name]; },
   preload(){ if(!AU.ctx) return; this.load('greet_0').then(()=>VOICE_FILES.forEach(n=>this.load(n))); },
   pickVoice(g){ const v=this.voices; if(!v.length) return null;
     const rank=x=>(/es[-_]AR/i.test(x.lang)?40:/es[-_](419|US|MX)/i.test(x.lang)?20:0)+(/natural|neural|online/i.test(x.name)?10:0);

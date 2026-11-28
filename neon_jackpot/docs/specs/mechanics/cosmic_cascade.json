@@ -1,0 +1,128 @@
+{
+ "name": "COSMIC CASCADE",
+ "initialState": "base",
+ "states": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "cascade"
+  },
+  {
+   "name": "free_spins"
+  },
+  {
+   "name": "round_end",
+   "terminal": true
+  }
+ ],
+ "events": [
+  "win",
+  "no_win",
+  "scatter4",
+  "fs_retrigger",
+  "fs_end",
+  "cap_reached"
+ ],
+ "transitions": [
+  {
+   "from": "base",
+   "event": "win",
+   "to": "cascade"
+  },
+  {
+   "from": "base",
+   "event": "no_win",
+   "to": "round_end"
+  },
+  {
+   "from": "base",
+   "event": "scatter4",
+   "to": "free_spins"
+  },
+  {
+   "from": "cascade",
+   "event": "win",
+   "to": "cascade"
+  },
+  {
+   "from": "cascade",
+   "event": "no_win",
+   "to": "round_end"
+  },
+  {
+   "from": "cascade",
+   "event": "scatter4",
+   "to": "free_spins"
+  },
+  {
+   "from": "cascade",
+   "event": "cap_reached",
+   "to": "round_end"
+  },
+  {
+   "from": "free_spins",
+   "event": "fs_retrigger",
+   "to": "free_spins"
+  },
+  {
+   "from": "free_spins",
+   "event": "fs_end",
+   "to": "round_end"
+  },
+  {
+   "from": "free_spins",
+   "event": "cap_reached",
+   "to": "round_end"
+  }
+ ],
+ "mechanics": [
+  {
+   "name": "Cascada",
+   "triggerEvent": "win",
+   "entryState": "base",
+   "targetState": "cascade",
+   "actions": [
+    {
+     "type": "payout"
+    },
+    {
+     "type": "transform_symbol",
+     "value": "ganadores desaparecen y caen símbolos de la tira"
+    }
+   ],
+   "id": "cascada"
+  },
+  {
+   "name": "Giros gratis",
+   "triggerEvent": "scatter4",
+   "entryState": "base",
+   "targetState": "free_spins",
+   "actions": [
+    {
+     "type": "award_spins",
+     "value": "12/15/20"
+    },
+    {
+     "type": "set_multiplier",
+     "value": "+1 por cascada dentro del giro"
+    }
+   ],
+   "id": "giros_gratis"
+  },
+  {
+   "name": "Reactivación",
+   "triggerEvent": "fs_retrigger",
+   "entryState": "free_spins",
+   "targetState": "free_spins",
+   "actions": [
+    {
+     "type": "award_spins",
+     "value": 5,
+     "cap": 100
+    }
+   ],
+   "id": "reactivacion"
+  }
+ ]
+}

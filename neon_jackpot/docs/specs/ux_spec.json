@@ -1,0 +1,173 @@
+{
+ "name": "NEON JACKPOT — UX de máquina",
+ "views": {
+  "desktop": {
+   "layout": "apaisado: gabinete centrado, barra de controles abajo",
+   "breakpoint": "≥ 900 px"
+  },
+  "mobile": {
+   "layout": "apaisado preferido; en vertical se apila y los controles quedan fijos abajo",
+   "breakpoint": "< 900 px"
+  }
+ },
+ "controls": [
+  {
+   "id": "spin",
+   "type": "spin",
+   "priority": 0,
+   "states": [
+    "GIRAR",
+    "FRENAR",
+    "PARAR"
+   ]
+  },
+  {
+   "id": "bet",
+   "type": "bet",
+   "priority": 1
+  },
+  {
+   "id": "balance",
+   "type": "balance",
+   "priority": 1
+  },
+  {
+   "id": "auto",
+   "type": "autoplay",
+   "priority": 2
+  },
+  {
+   "id": "speed",
+   "type": "turbo",
+   "priority": 2
+  },
+  {
+   "id": "info",
+   "type": "help",
+   "priority": 3
+  },
+  {
+   "id": "settings",
+   "type": "menu",
+   "priority": 3
+  },
+  {
+   "id": "music",
+   "type": "sound",
+   "priority": 4
+  }
+ ],
+ "states": [
+  {
+   "name": "idle",
+   "transitions": [
+    "spinning",
+    "autoplay",
+    "menu"
+   ]
+  },
+  {
+   "name": "spinning",
+   "transitions": [
+    "resolving"
+   ]
+  },
+  {
+   "name": "resolving",
+   "transitions": [
+    "idle",
+    "feature",
+    "autoplay",
+    "decision"
+   ]
+  },
+  {
+   "name": "feature",
+   "transitions": [
+    "resolving"
+   ]
+  },
+  {
+   "name": "decision",
+   "transitions": [
+    "idle",
+    "spinning"
+   ]
+  },
+  {
+   "name": "autoplay",
+   "transitions": [
+    "spinning",
+    "idle"
+   ]
+  },
+  {
+   "name": "menu",
+   "transitions": [
+    "idle"
+   ]
+  }
+ ],
+ "interactions": [
+  {
+   "trigger": "tap",
+   "sourceControl": "spin",
+   "targetState": "spinning",
+   "feedbackMs": 60,
+   "note": "en idle: gira"
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "spin",
+   "targetState": "resolving",
+   "feedbackMs": 60,
+   "note": "en spinning: FRENAR salta al resultado ya resuelto"
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "auto",
+   "targetState": "menu",
+   "feedbackMs": 80,
+   "note": "abre el panel de AUTO con confirmación"
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "spin",
+   "targetState": "idle",
+   "feedbackMs": 60,
+   "note": "en autoplay: PARAR"
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "speed",
+   "targetState": "idle",
+   "feedbackMs": 60,
+   "note": "cicla NORMAL/RÁPIDO/TURBO; bloqueado mientras gira"
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "bet",
+   "targetState": "idle",
+   "feedbackMs": 60,
+   "note": "sonido de fichas; bloqueado durante la ronda"
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "info",
+   "targetState": "menu",
+   "feedbackMs": 80
+  },
+  {
+   "trigger": "tap",
+   "sourceControl": "settings",
+   "targetState": "menu",
+   "feedbackMs": 80
+  }
+ ],
+ "accessibility": {
+  "minTouchTargetPx": 44,
+  "reducedMotionSupport": true,
+  "contrastModeSupport": true,
+  "subtitles": "cada frase de la locutora se muestra como subtítulo"
+ }
+}

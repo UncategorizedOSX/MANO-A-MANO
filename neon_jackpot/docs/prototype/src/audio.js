@@ -31,7 +31,9 @@ const AU={ctx:null,music:true,sfx:true,intense:false,buf:{},track:null,el:null,d
   playMusic(key,force){
     this.wanted=key; const file=MUSIC[key]||MUSIC.lobby; if(!this.music||!this.ctx) return; if(!force&&this.track===file) return;
     const old=this.el; this.track=file;
-    const el=new Audio(`audio/music/${file}.mp3`); el.loop=true; el.volume=0; el.preload='auto'; this.el=el;
+    const el=new Audio(`audio/music/${file}.mp3`); el.loop=false; el.volume=0; el.preload='auto'; this.el=el;
+    // fin del tema: fundido cruzado hacia el comienzo en vez de un corte seco
+    el.addEventListener('timeupdate',()=>{ if(this.el===el&&el.duration&&el.duration-el.currentTime<2.5&&!el._x){ el._x=1; this.track=null; this.playMusic(this.wanted,true); } });
     el.play().then(()=>this.fade(el,this.VOL.music*this.duck,1800)).catch(()=>{});
     if(old) this.fade(old,0,1200,()=>{ old.pause(); old.src=''; });
   },

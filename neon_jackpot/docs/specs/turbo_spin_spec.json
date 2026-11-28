@@ -1,0 +1,49 @@
+{
+ "name": "NEON JACKPOT — velocidades de giro",
+ "modes": [
+  {
+   "id": "normal",
+   "label": "NORMAL",
+   "spinDurationMs": 760,
+   "settleDurationMs": 900,
+   "allowStop": true,
+   "speedMultiplier": 1
+  },
+  {
+   "id": "quick",
+   "label": "RÁPIDO",
+   "spinDurationMs": 475,
+   "settleDurationMs": 560,
+   "allowStop": true,
+   "speedMultiplier": 1.6
+  },
+  {
+   "id": "turbo",
+   "label": "TURBO",
+   "spinDurationMs": 300,
+   "settleDurationMs": 350,
+   "allowStop": true,
+   "speedMultiplier": 2.6
+  }
+ ],
+ "timing": {
+  "minSpinMs": 300,
+  "minSettleMs": 40,
+  "maxTotalRoundMs": 6000,
+  "stopFastForwardMs": 120
+ },
+ "controls": {
+  "spinButtonStates": [
+   "GIRAR",
+   "FRENAR",
+   "PARAR"
+  ],
+  "speedToggleLockedStates": [
+   "spinning"
+  ],
+  "stopBehavior": "FRENAR lleva todos los rodillos a su parada final en 120 ms y acelera las celebraciones; nunca cambia premios ni el orden de los eventos"
+ },
+ "accessibility": {
+  "reducedMotion": "con movimiento reducido el giro dura 60 ms y se omiten partículas"
+ }
+}

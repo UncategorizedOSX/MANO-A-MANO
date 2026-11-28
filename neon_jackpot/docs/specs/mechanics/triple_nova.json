@@ -1,0 +1,56 @@
+{
+ "name": "TRIPLE NOVA",
+ "initialState": "base",
+ "states": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "wheel"
+  },
+  {
+   "name": "round_end",
+   "terminal": true
+  }
+ ],
+ "events": [
+  "bonus3",
+  "wheel_done",
+  "no_feature"
+ ],
+ "transitions": [
+  {
+   "from": "base",
+   "event": "bonus3",
+   "to": "wheel"
+  },
+  {
+   "from": "base",
+   "event": "no_feature",
+   "to": "round_end"
+  },
+  {
+   "from": "wheel",
+   "event": "wheel_done",
+   "to": "round_end"
+  }
+ ],
+ "mechanics": [
+  {
+   "name": "Rueda superior",
+   "triggerEvent": "bonus3",
+   "entryState": "base",
+   "targetState": "wheel",
+   "actions": [
+    {
+     "type": "trigger_bonus"
+    },
+    {
+     "type": "payout",
+     "value": "x3–x1000"
+    }
+   ],
+   "id": "rueda_superior"
+  }
+ ]
+}
