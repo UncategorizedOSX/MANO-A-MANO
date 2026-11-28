@@ -39,8 +39,13 @@ class MachineScreen extends ConsumerWidget {
                       icon: const Icon(Icons.arrow_back_ios_new_rounded),
                       tooltip: 'Volver al lobby',
                     ),
-                    const Spacer(),
-                    BalanceChip(balance: ref.watch(walletProvider)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: FittedBox(child: BalanceChip(balance: ref.watch(walletProvider))),
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -17,7 +17,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: NeonJackpotApp()));
     await tester.pump(const Duration(seconds: 2));
 
-    expect(find.text('20.000.000'), findsOneWidget);
+    expect(find.text('2.000.000.000'), findsOneWidget);
     for (final m in MachineCatalog.all) {
       expect(find.text(m.name), findsOneWidget);
     }

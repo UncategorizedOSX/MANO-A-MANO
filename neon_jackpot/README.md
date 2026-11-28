@@ -1,7 +1,7 @@
 # NEON JACKPOT
 
 Casino social para Android (Flutter + Flame + Supabase) con **monedas virtuales sin valor
-económico**. Cada jugador empieza con 20.000.000 de monedas y todas las máquinas están abiertas
+económico**. Cada jugador empieza con 2.000.000.000 de fichas y todas las máquinas están abiertas
 desde el primer ingreso.
 
 - Arquitectura, matemática y etapas: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
