@@ -13,8 +13,7 @@ class Env {
   /// Debe coincidir con AndroidManifest.xml y con las "Redirect URLs" de Supabase.
   static const authRedirectUrl = 'app.manoamano://auth-callback';
 
-  static bool get isConfigured =>
-      supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
+  static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
 }
 
 /// URL pública opcional para compartir historias (ej. https://manoamano.app/h).

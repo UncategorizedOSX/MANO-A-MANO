@@ -12,7 +12,6 @@ class Profile {
     this.avatarUrl,
     this.avatarPath,
     this.bio,
-    required this.showLocation,
     required this.allowComments,
     this.aliasChangedAt,
     required this.createdAt,
@@ -23,7 +22,6 @@ class Profile {
   final String? avatarUrl;
   final String? avatarPath;
   final String? bio;
-  final bool showLocation;
   final bool allowComments;
   final DateTime? aliasChangedAt;
   final DateTime createdAt;
@@ -36,22 +34,18 @@ class Profile {
   }
 
   factory Profile.fromMap(Map<String, dynamic> m) => Profile(
-        id: m['id'] as String,
-        alias: m['alias'] as String,
-        avatarUrl: m['avatar_url'] as String?,
-        avatarPath: m['avatar_path'] as String?,
-        bio: m['bio'] as String?,
-        showLocation: (m['show_location'] as bool?) ?? true,
-        allowComments: (m['allow_comments'] as bool?) ?? true,
-        aliasChangedAt: m['alias_changed_at'] == null
-            ? null
-            : DateTime.parse(m['alias_changed_at'] as String),
-        createdAt: DateTime.parse(m['created_at'] as String),
-      );
+    id: m['id'] as String,
+    alias: m['alias'] as String,
+    avatarUrl: m['avatar_url'] as String?,
+    avatarPath: m['avatar_path'] as String?,
+    bio: m['bio'] as String?,
+    allowComments: (m['allow_comments'] as bool?) ?? true,
+    aliasChangedAt: m['alias_changed_at'] == null ? null : DateTime.parse(m['alias_changed_at'] as String),
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
 }
 
-final profileRepositoryProvider =
-    Provider((ref) => ProfileRepository(ref.watch(supabaseProvider)));
+final profileRepositoryProvider = Provider((ref) => ProfileRepository(ref.watch(supabaseProvider)));
 
 final myProfileProvider = FutureProvider<Profile?>((ref) async {
   final uid = ref.watch(currentUserIdProvider);
@@ -59,8 +53,7 @@ final myProfileProvider = FutureProvider<Profile?>((ref) async {
   return ref.watch(profileRepositoryProvider).fetch(uid);
 });
 
-final profileByIdProvider =
-    FutureProvider.autoDispose.family<Profile, String>((ref, id) {
+final profileByIdProvider = FutureProvider.autoDispose.family<Profile, String>((ref, id) {
   return ref.watch(profileRepositoryProvider).fetch(id);
 });
 
@@ -74,8 +67,10 @@ class ProfileRepository {
   Future<Profile> fetch(String id) async {
     final row = await _db
         .from('profiles')
-        .select('id, alias, avatar_url, avatar_path, bio, show_location, '
-            'allow_comments, alias_changed_at, created_at')
+        .select(
+          'id, alias, avatar_url, avatar_path, bio, '
+          'allow_comments, alias_changed_at, created_at',
+        )
         .eq('id', id)
         .single();
     return Profile.fromMap(row);
@@ -85,25 +80,24 @@ class ProfileRepository {
     required Profile current,
     String? alias,
     String? bio,
-    bool? showLocation,
     bool? allowComments,
     Uint8List? avatar,
-    String? avatarExt,
   }) async {
     final data = <String, dynamic>{};
     if (alias != null && alias.trim() != current.alias) data['alias'] = alias.trim();
     if (bio != null) data['bio'] = bio.trim().isEmpty ? null : bio.trim();
-    if (showLocation != null) data['show_location'] = showLocation;
     if (allowComments != null) data['allow_comments'] = allowComments;
 
     String? oldAvatar;
     if (avatar != null) {
-      final ext = (avatarExt ?? 'jpg').toLowerCase().replaceAll('jpeg', 'jpg');
-      final path = '$_uid/avatar_${DateTime.now().millisecondsSinceEpoch}.$ext';
-      await _db.storage.from(_bucket).uploadBinary(
+      // [avatar] ya viene procesado (cuadrado, ≤512 px, sin EXIF).
+      final path = '$_uid/avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      await _db.storage
+          .from(_bucket)
+          .uploadBinary(
             path,
             avatar,
-            fileOptions: FileOptions(contentType: ext == 'png' ? 'image/png' : 'image/jpeg'),
+            fileOptions: const FileOptions(contentType: 'image/jpeg', cacheControl: '31536000'),
           );
       data['avatar_path'] = path;
       data['avatar_url'] = _db.storage.from(_bucket).getPublicUrl(path);

@@ -7,11 +7,14 @@ dicen qué necesitan y reciben ayuda voluntaria: apoyo emocional, difusión y co
 
 **Stack:** Flutter 3.50 (Dart 3.14) · Supabase (Auth, PostgreSQL, Storage, RLS) · Riverpod 3 · go_router.
 
+Arquitectura, esquema de datos, riesgos y estado de cada fase: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+Identidad visual (logo, paleta, tipografía, íconos, ilustraciones, fotos y movimiento): [`docs/IDENTIDAD_VISUAL.md`](docs/IDENTIDAD_VISUAL.md).
+
 ## Qué incluye esta versión
 
 | Área | Funcionalidad |
 |---|---|
-| Cuenta | Registro (alias, email, contraseña, fecha de nacimiento: **18+ validado en el servidor**), login, logout, recuperar contraseña por deep link, editar perfil y foto, cambio de alias cada 30 días, eliminar cuenta (borra datos e imágenes). |
+| Cuenta | **Entrada sólo con alias** + declaración de mayoría de edad (cuenta anónima de Supabase); opción de proteger la cuenta con email; login, logout, recuperar contraseña por deep link, editar perfil y foto, cambio de alias cada 30 días, eliminar cuenta (borra datos e imágenes). |
 | Privacidad | El alias es la única identidad pública. Email y fecha de nacimiento nunca se exponen (tabla `private_profiles`, sólo la ve su dueño). Opción de ocultar ubicación y desactivar comentarios. |
 | Feed | Historias paginadas, filtro por categoría, búsqueda, pull-to-refresh. Cada tarjeta: foto, título, alias, ubicación aproximada, categoría, relato, objetivo, reunido, %, colaboradores, y botones Colaborar / Acompañar / Comentar / Compartir / Guardar. |
 | Historias | Crear/editar/eliminar con foto opcional, marcar "objetivo cumplido", cerrar/reabrir, **actualizaciones** para contar cómo sigue y el desenlace. |
@@ -64,8 +67,10 @@ Nota: desde Flutter 3.47 Material vive en el paquete `material_ui`, por eso los 
 1. Crear un proyecto en <https://supabase.com>.
 2. Ejecutar `supabase/migrations/20261123000000_initial_schema.sql`
    (SQL Editor, o `supabase link` + `supabase db push` con la CLI).
-3. **Authentication → URL Configuration → Redirect URLs:** agregar `app.manoamano://auth-callback`.
-4. **Authentication → Providers → Email:** dejar activada la confirmación de email (recomendado).
+3. **Authentication → Sign In / Providers:** activar **Allow anonymous sign-ins** (la entrada
+   principal es sólo con alias, sin email). Recomendado antes de publicar: activar CAPTCHA.
+4. **Authentication → URL Configuration → Redirect URLs:** agregar `app.manoamano://auth-callback`
+   (lo usa quien protege su cuenta con email).
 5. Copiar la URL del proyecto y la **publishable key** (Project Settings → API Keys).
 
 ### 2. App
@@ -87,7 +92,13 @@ flutter analyze && flutter test
 Pruebas de seguridad de la base (PostgreSQL 15+ local, sin Supabase):
 
 ```bash
-createdb mam_test && cat supabase/tests/supabase_stub.sql supabase/migrations/*.sql supabase/tests/rls_test.sql | psql -v ON_ERROR_STOP=1 -d mam_test
+supabase/tests/run.sh mam_test
+```
+
+Capturas de pantalla sin backend (datos de ejemplo sólo para la herramienta):
+
+```bash
+flutter test tool/screenshots/screenshots_test.dart --update-goldens
 ```
 
 Verifican, entre otras cosas: rechazo de menores de 18, que nadie pueda falsear montos ni
@@ -122,7 +133,6 @@ envío a Play si preferís otro; después no se puede cambiar).
 
 ## Pendiente antes de publicar en Google Play
 
-- Ícono y splash propios (hoy usa el ícono por defecto de Flutter).
 - Términos de uso y política de privacidad publicados en una URL (Play la exige), y enlazarlos desde el registro.
 - Panel de moderación para revisar `reports` y ocultar contenido (`status = 'hidden'` / `account_status = 'suspended'` con la service role).
 - Formulario de "Seguridad de los datos" de Play Console (email, fotos, contenido generado por usuarios).
