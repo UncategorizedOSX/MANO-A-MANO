@@ -83,7 +83,14 @@ function decorate(svg,machine){
   const gloss=glass?'<path d="M8 20Q8 8 20 8h60q12 0 12 12v14Q50 46 8 34z" fill="url(#gloss)"/>':'';
   return `<svg viewBox="0 0 100 100">${tile}<g class="fx" filter="url(#bevel)" transform="${glass?'translate(9 9) scale(.82)':''}">${inner}</g>${gloss}</svg>`;
 }
-function art(id,m=M()){ const k=m+':'+id; if(!DECO[k]) DECO[k]=decorate(ART[m][id],m); return DECO[k]; }
+/* Arte en imagen (generado por IA a partir de docs/art): reemplaza al vectorial cuando existe */
+const IMG_ART={neon_seven:{seven:{},wild:{text:'WILD',sub:'x2'},wild3:{text:'WILD',sub:'x3'}}};
+Object.entries(IMG_ART).forEach(([m,set])=>Object.keys(set).forEach(id=>{ const i=new Image(); i.decoding='async'; i.src=`art/${m}/${id}.webp`; }));
+function art(id,m=M()){ const k=m+':'+id; if(DECO[k]) return DECO[k];
+  const im=IMG_ART[m]&&IMG_ART[m][id];
+  DECO[k]=im?`<div class="imgsym ${['neon_seven','galaxy_coins','cosmic_cascade'].includes(m)?'glass':''}"><img src="art/${m}/${id}.webp" alt="" draggable="false" decoding="async">${im.text?`<span class="symtxt">${im.text}<small>${im.sub||''}</small></span>`:''}</div>`
+    :decorate(ART[m][id],m);
+  return DECO[k]; }
 function cellHTML(id){ return `<div class="cell" data-sym="${id}">${art(id)}</div>`; }
 
 /* =============== LOBBY (apaisado) =============== */
