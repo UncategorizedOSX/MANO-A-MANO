@@ -17,15 +17,14 @@ anfitrión que te recibe en su casino, no un vendedor.
   en la tabla de premios.
 
 ## Celebraciones por tamaño de premio
-| Premio | Cartel | Voz |
+| Premio | Cartel | Habla la locutora |
 |---|---|---|
-| x10 o más | ¡PEGASTE! | locutora |
-| x30 o más | ¡QUÉ GOLAZO! | locutor |
-| x100 o más | ¡ESTÁS ON FIRE! | locutora |
-| x500 o más | ¡HISTÓRICO! | locutor |
-| tope x1000 | ¡LA ROMPISTE! | locutor |
+| x10 o más | ¡PEGASTE! | sí |
+| x30 o más | ¡QUÉ GOLAZO! | sí |
+| x100 o más | ¡ESTÁS ON FIRE! | sí |
+| x500 o más | ¡HISTÓRICO! | sí |
+| tope x1000 | ¡LA ROMPISTE! | sí |
 
 ## Voz
-Dos voces argentinas que se alternan: **locutor** (saludo de bienvenida, premios grandes) y
-**locutora** (guía, tips, bonus). El guion completo está en `docs/prototype/src/voice.js`
-(`VOICE_LINES`). Cada frase se muestra también como subtítulo.
+Una sola voz: **locutora argentina** que guía, avisa los bonus y festeja los premios grandes. El guion
+completo está en `docs/prototype/src/voice_lines.json`. Cada frase se muestra también como subtítulo.

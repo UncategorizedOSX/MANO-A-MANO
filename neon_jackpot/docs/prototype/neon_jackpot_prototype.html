@@ -4399,7 +4399,7 @@ const AU={ctx:null,music:true,sfx:true,intense:false,buf:{},track:null,el:null,d
 // Mientras tanto se usa la voz del sistema en español, eligiendo es-AR si el teléfono la tiene.
 const VOICE_LINES={
  "greet": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Hola, bienvenido a Neon Jackpot! Ponete cómodo, pedite un cafecito… la sala es toda tuya."
   ],
@@ -4420,7 +4420,7 @@ const VOICE_LINES={
   ]
  },
  "wheel_win": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Bien ahí! Fichas gratis para vos.",
    "¡Buenísimo! Ya están en tu saldo."
@@ -4436,7 +4436,7 @@ const VOICE_LINES={
   ]
  },
  "enter_galaxy_coins": {
-  "g": "m",
+  "g": "f",
   "t": [
    "Galaxy Coins. Juntá seis monedas y arrancan los re-giros."
   ],
@@ -4454,7 +4454,7 @@ const VOICE_LINES={
   ]
  },
  "enter_dragon_jackpot": {
-  "g": "m",
+  "g": "f",
   "t": [
    "Dragon Jackpot. En los giros gratis, un símbolo se expande por todos los rodillos."
   ],
@@ -4469,7 +4469,7 @@ const VOICE_LINES={
   ]
  },
  "enter_star_fruits": {
-  "g": "m",
+  "g": "f",
   "t": [
    "Star Fruits, como en el bar del barrio: con retener y avances."
   ],
@@ -4478,7 +4478,7 @@ const VOICE_LINES={
   ]
  },
  "free": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Giros gratis! ¡Agarrate que esto se pone bueno!",
    "¡Giros gratis! ¡Vamos todavía!"
@@ -4494,7 +4494,7 @@ const VOICE_LINES={
   ]
  },
  "coins_bonus": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Bonus de monedas! ¡A llenar la pantalla!"
   ]
@@ -4522,7 +4522,7 @@ const VOICE_LINES={
   ]
  },
  "tier1": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Qué golazo! ¡Mirá lo que ganaste!",
    "¡Tremendo! ¡Qué manera de ganar!"
@@ -4538,13 +4538,13 @@ const VOICE_LINES={
   ]
  },
  "tier3": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Histórico! ¡Esto no se ve todos los días!"
   ]
  },
  "maxwin": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡La rompiste! ¡Premio máximo!"
   ]
@@ -4556,7 +4556,7 @@ const VOICE_LINES={
   ]
  },
  "hold": {
-  "g": "m",
+  "g": "f",
   "t": [
    "¡Podés retener! Elegí qué rodillos se quedan quietos."
   ]
@@ -4575,7 +4575,7 @@ const VOICE={on:true,last:0,buf:{},voices:[],
     if(!this.on) return; const L=VOICE_LINES[key]; if(!L) return;
     const now=performance.now(); if(!force&&now-this.last<2500) return; this.last=now;
     const i=Math.floor(Math.random()*L.t.length); let text=L.t[i]; for(const [k,v] of Object.entries(vars)) text=text.replace('{'+k+'}',v);
-    $('#subtitle')?.remove(); const sub=document.createElement('div'); sub.id='subtitle'; sub.className='subtitle '+(L.g==='m'?'m':'f'); sub.innerHTML=`<b>${L.g==='m'?'Locutor':'Locutora'}</b> ${text}`; document.body.appendChild(sub);
+    $('#subtitle')?.remove(); const sub=document.createElement('div'); sub.id='subtitle'; sub.className='subtitle f'; sub.innerHTML=`<b>Locutora</b> ${text}`; document.body.appendChild(sub);
     AU.setDuck(.3);
     const end=()=>{ AU.setDuck(1); sub.classList.add('out'); setTimeout(()=>sub.remove(),600); };
     const name=`${key}_${i}`;

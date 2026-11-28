@@ -15,7 +15,7 @@ const VOICE={on:true,last:0,buf:{},voices:[],
     if(!this.on) return; const L=VOICE_LINES[key]; if(!L) return;
     const now=performance.now(); if(!force&&now-this.last<2500) return; this.last=now;
     const i=Math.floor(Math.random()*L.t.length); let text=L.t[i]; for(const [k,v] of Object.entries(vars)) text=text.replace('{'+k+'}',v);
-    $('#subtitle')?.remove(); const sub=document.createElement('div'); sub.id='subtitle'; sub.className='subtitle '+(L.g==='m'?'m':'f'); sub.innerHTML=`<b>${L.g==='m'?'Locutor':'Locutora'}</b> ${text}`; document.body.appendChild(sub);
+    $('#subtitle')?.remove(); const sub=document.createElement('div'); sub.id='subtitle'; sub.className='subtitle f'; sub.innerHTML=`<b>Locutora</b> ${text}`; document.body.appendChild(sub);
     AU.setDuck(.3);
     const end=()=>{ AU.setDuck(1); sub.classList.add('out'); setTimeout(()=>sub.remove(),600); };
     const name=`${key}_${i}`;

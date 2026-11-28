@@ -23,10 +23,9 @@ Temas de **Kevin MacLeod** (incompetech.com), licenciados bajo Creative Commons:
 
 Archivos convertidos a MP3 (música a 96 kbps estéreo, efectos a 80 kbps mono) con los silencios iniciales recortados.
 
-## Voces (generadas con Piper, TTS neuronal local; `tool/build_voices.py`)
-- **Locutora:** modelo `es_AR-daniela-high` (rhasspy/piper-voices). Dataset con licencia
-  **CC BY-SA 4.0**: hay que dar crédito y revisar la licencia antes de publicar la app.
-- **Locutor:** modelo `es_MX-ald-medium` (dataset "Ald Mexican Spanish", licencia **Unlicense**),
-  con el tono bajado y procesado de estudio.
-- Son voces provisorias para el prototipo. Para la versión comercial se recomiendan voces
-  neuronales argentinas con licencia comercial (Azure Speech o ElevenLabs).
+## Voz (generada con Piper, TTS neuronal local; `tool/build_voices.py`)
+- **Locutora:** modelo `es_AR-daniela-high` (rhasspy/piper-voices), con tono apenas más grave,
+  ecualización cálida y algo de sala. Dataset con licencia **CC BY-SA 4.0**: dar crédito y revisar
+  la licencia antes de publicar la app.
+- Voz provisoria del prototipo; para la versión comercial se recomienda una voz argentina con
+  licencia comercial (Azure Speech o ElevenLabs).
