@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-28 · Rama `ccr-3d5bab48-3te6b8`
 
-## Matemática — `rtp-optimizer`, `senior-game-math-engineer`, `game-math-director`
+## Matemática — `rtp-optimizer`
 10 corridas independientes de 2 M rondas por máquina (20 M en total), evaluadas con
 `evaluate_rtp_runs.py` contra el RTP publicado, con una tolerancia de ±2 puntos. Datos en `docs/rtp/*.jsonl`.
 
